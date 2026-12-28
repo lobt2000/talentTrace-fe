@@ -1,7 +1,8 @@
-# TalentTrace, web app
+# TalentTrace: client
 
-The Angular front end of TalentTrace, a small hiring and staff-performance app.
-It needs the API from [talentTrace-be](https://github.com/lobt2000/talentTrace-be).
+Web client for TalentTrace, an HR platform for managing candidates and employees: assessments, vacancies and meetings.
+
+**Stack:** Angular 21, Angular Material, TypeScript. Server: [talentTrace-be](https://github.com/lobt2000/talentTrace-be)
 
 - **Companies** add managers and employees, and accept managers who signed up on
   their own.
