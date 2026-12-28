@@ -1,39 +1,28 @@
-.wrap-input {
-  position: relative;
-  background-color: white;
-  border-radius: 20px;
-  box-shadow: 0 0 16px 0 rgba(0, 0, 0, 0.27);
+:host {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1;
+  max-width: 420px;
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-s);
+  background: var(--surface);
 
-  &.icon {
-    input {
-      padding-left: 45px;
-      padding-right: 30px;
-    }
-  }
-  .icon-x,
-  .icon-search {
-    font-size: 20px;
-    position: absolute;
-    top: 50%;
-    transform: translateY(-40%);
-  }
-  .icon-search {
-    left: 14px;
-  }
-  .icon-x {
-    right: 2%;
+  &:focus-within {
+    border-color: var(--accent);
   }
 }
-input {
-  width: 100%;
-  padding: 5px 15px;
-  border-radius: 20px;
-  background: transparent;
-  border: 1px solid #ddd;
-  outline: 0;
-  color: black;
 
-  &:focus {
-    border-color: blue;
-  }
+mat-icon {
+  color: var(--muted);
+}
+
+input {
+  flex: 1;
+  min-width: 0;
+  height: 40px;
+  border: 0;
+  outline: 0;
+  background: none;
 }

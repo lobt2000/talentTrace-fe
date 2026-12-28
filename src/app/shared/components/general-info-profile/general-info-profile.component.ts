@@ -1,26 +1,24 @@
-import { CommonModule } from '@angular/common';
 import {
   Component,
-  Input,
-  OnInit,
-  ChangeDetectionStrategy,
-  Output,
   EventEmitter,
+  Input,
   OnChanges,
-  ChangeDetectorRef,
+  OnInit,
+  Output,
+  SimpleChanges,
 } from '@angular/core';
+import { DatePipe } from '@angular/common';
 import {
   FormBuilder,
-  FormsModule,
+  FormGroup,
   ReactiveFormsModule,
-  UntypedFormGroup,
   Validators,
 } from '@angular/forms';
+import { MatDatepickerModule } from '@angular/material/datepicker';
 import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslatePipe } from '@ngx-translate/core';
 import {
   countriesType,
   departmentTypes,
@@ -32,196 +30,190 @@ import {
   unitTypes,
 } from '../../constansts/personal-info-constants/personal-info.model';
 import { ICommon } from '../../interfaces/common/common.interface';
-import { debounceTime } from 'rxjs';
-import { MatDatepickerModule } from '@angular/material/datepicker';
-import { MatNativeDateModule } from '@angular/material/core';
 
+interface IField {
+  name: string;
+  label: string;
+  kind: 'text' | 'email' | 'tel' | 'date' | 'select';
+}
+
+const DELIVERY = 6;
+/** The name the API gives managers who sign up on their own. */
+const PLACEHOLDER_NAME = 'Please change me';
+
+const text = (name: string, label: string): IField => ({
+  name,
+  label,
+  kind: 'text',
+});
+const select = (name: string, label: string): IField => ({
+  name,
+  label,
+  kind: 'select',
+});
+
+/** The details of a manager or an employee, to read or to edit. */
 @Component({
   selector: 'app-general-info-profile',
   templateUrl: './general-info-profile.component.html',
   styleUrls: ['./general-info-profile.component.scss'],
   imports: [
-    CommonModule,
-    MatIconModule,
-    FormsModule,
+    DatePipe,
     ReactiveFormsModule,
-    TranslateModule,
+    TranslatePipe,
     MatInputModule,
     MatSelectModule,
     MatFormFieldModule,
     MatDatepickerModule,
-    MatNativeDateModule,
   ],
-  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class GeneralInfoProfileComponent implements OnInit, OnChanges {
   @Input() editMode: boolean = false;
-  @Input() hideActionButton: boolean = false;
   @Input() person;
-  @Output() updateFormValue: EventEmitter<any> = new EventEmitter();
-  employeeFrom: UntypedFormGroup;
+  /** Emits the form once; its owner reads the value when saving. */
+  @Output() updateFormValue: EventEmitter<FormGroup> = new EventEmitter();
 
-  constructor(
-    private fb: FormBuilder,
-    private cdr: ChangeDetectorRef,
-  ) {}
+  readonly sections: { title: string; fields: IField[] }[] = [
+    {
+      title: 'Personal',
+      fields: [
+        text('firstName', 'Name'),
+        text('surName', 'Surname'),
+        select('country', 'Country'),
+        text('city', 'City'),
+        { name: 'phoneNumber', label: 'Phone number', kind: 'tel' },
+        { name: 'workEmail', label: 'Work email', kind: 'email' },
+      ],
+    },
+    {
+      title: 'Work',
+      fields: [
+        select('status', 'Status'),
+        select('employmentType', 'Type'),
+        { name: 'startDate', label: 'Start date', kind: 'date' },
+        select('department', 'Department'),
+        select('subDepartment', 'Sub department'),
+        select('position', 'Position'),
+        select('level', 'Level'),
+        select('unit', 'Unit'),
+        text('projectName', 'Project name'),
+        text('hr', 'HR'),
+      ],
+    },
+  ];
+
+  employeeFrom: FormGroup = this.fb.group({
+    firstName: ['', Validators.required],
+    surName: ['', Validators.required],
+    country: [null, Validators.required],
+    city: ['', Validators.required],
+    phoneNumber: ['', Validators.required],
+    workEmail: ['', [Validators.required, Validators.email]],
+    status: [null, Validators.required],
+    employmentType: [null, Validators.required],
+    startDate: [null, Validators.required],
+    department: [null, Validators.required],
+    subDepartment: [null],
+    position: [null, Validators.required],
+    level: [null, Validators.required],
+    unit: [null, Validators.required],
+    projectName: ['', Validators.required],
+    hr: ['', Validators.required],
+  });
+
+  constructor(private fb: FormBuilder) {}
+
   ngOnInit(): void {
-    this.buildForm();
+    this.updateFormValue.emit(this.employeeFrom);
   }
 
-  ngOnChanges(): void {
-    if (this.person) this.updateForm();
+  ngOnChanges({ person, editMode }: SimpleChanges): void {
+    // Also runs when editing starts, which drops earlier unsaved changes
+    if (this.person && (person || editMode)) {
+      this.employeeFrom.reset(
+        Object.fromEntries(
+          Object.keys(this.employeeFrom.controls).map((name) => [
+            name,
+            this.getSavedValue(name),
+          ]),
+        ),
+      );
+    }
+    this.updateSubDepartment();
   }
 
-  buildForm() {
-    this.employeeFrom = this.fb.group({
-      firstName: this.fb.control('', [Validators.required]),
-      surName: this.fb.control('', [Validators.required]),
-      startDate: this.fb.control('', [Validators.required]),
-      department: this.fb.control('', [Validators.required]),
-      projectName: this.fb.control('', [Validators.required]),
-      unit: this.fb.control('', [Validators.required]),
-      hr: this.fb.control('', [Validators.required]),
-      position: this.fb.control('', [Validators.required]),
-      country: this.fb.control('', [Validators.required]),
-      city: this.fb.control('', [Validators.required]),
-      phoneNumber: this.fb.control('', [Validators.required]),
-      workEmail: this.fb.control('', [Validators.required, Validators.email]),
-      status: this.fb.control('', [Validators.required]),
-      employmentType: this.fb.control('', [Validators.required]),
-      level: this.fb.control(''),
-      subDepartment: this.fb.control(''),
-    });
-
-    console.log(this.person);
-
-    if (this.person) this.updateForm();
-    this.subscribeToDepartmentChanges();
-    this.subscribeToPositionChanges();
-
-    this.employeeFrom.valueChanges.pipe(debounceTime(300)).subscribe((res) => {
-      this.updateFormValue.emit(this.employeeFrom);
-    });
-  }
-
-  updateForm() {
-    if (this.employeeFrom) {
-      console.log(this.person);
-
-      this.employeeFrom.patchValue({
-        ...this.person,
-        unit: this.units.find((el) => el.id === this.person.unit.id),
-        status: this.status.find((el) => el.id === this.person.status.id),
-        employmentType: this.employmentType.find(
-          (el) => el.id === this.person.employmentType.id,
-        ),
-
-        subDepartment: this.subDepartments.find(
-          (el) => el.id === this.person.subDepartment.id,
-        ),
-        department: this.departments.find(
-          (el) => el.id === this.person.department.id,
-        ),
-        country: this.countries.find((el) => el.id === this.person.country.id),
-      });
-
-      this.cdr.detectChanges();
-
-      this.employeeFrom.patchValue({
-        position: this.positions.find(
-          (el) => el.id === this.person.position.id,
-        ),
-        level: this.levels.find((el) => el.id === this.person.level.id),
-      });
+  getOptions(name: string): ICommon[] {
+    switch (name) {
+      case 'country':
+        return countriesType;
+      case 'status':
+        // Only new sign-ups are pending; the API refuses to set it
+        return statusTypes.filter((el) => el.name !== 'Pending');
+      case 'employmentType':
+        return employmentTypes;
+      case 'department':
+        return departmentTypes;
+      case 'subDepartment':
+        return subDepartmentTypes;
+      case 'position':
+        return this.positions;
+      case 'level':
+        return qualificationLevel;
+      case 'unit':
+        return unitTypes;
+      default:
+        return [];
     }
   }
 
-  triggerAnimation(type: boolean, editType: string) {
-    this.editMode = type;
-    setTimeout(() => {
-      // type ? this.form.enable() : this.form.disable();
-    }, 500);
+  isShown(name: string): boolean {
+    return name !== 'subDepartment' || this.isDelivery;
   }
 
-  subscribeToDepartmentChanges() {
-    this.employeeFrom.get('department').valueChanges.subscribe((res) => {
-      this.initSubDepartmentControl(res);
-    });
+  /** The choices below a changed one depend on it, so they start over. */
+  onSelect(name: string) {
+    const dependents = {
+      department: ['subDepartment', 'position', 'level'],
+      subDepartment: ['position', 'level'],
+      position: ['level'],
+    }[name];
+    dependents?.forEach((el) => this.employeeFrom.get(el).reset());
+    this.updateSubDepartment();
   }
 
-  subscribeToPositionChanges() {
-    this.employeeFrom.get('position').valueChanges.subscribe((res) => {
-      this.initLevelControl(res);
-    });
+  sameOption(a: ICommon | null, b: ICommon | null): boolean {
+    return a?.id === b?.id;
   }
 
-  initLevelControl(value: ICommon | null) {
-    if (value.hasOwnProperty('id')) {
-      this.employeeFrom.get('level').setValidators([Validators.required]);
-      this.employeeFrom.get('level').updateValueAndValidity();
-      this.employeeFrom.get('level').setValue(null);
-    } else {
-      this.employeeFrom.get('level').removeValidators([Validators.required]);
-      this.employeeFrom.get('level').updateValueAndValidity();
-      this.employeeFrom.get('level').setValue(null);
-    }
+  getValue(name: string) {
+    const value = this.person?.[name];
+    return value?.name ?? (typeof value === 'object' ? null : value);
   }
 
-  initSubDepartmentControl(value: ICommon | null) {
-    if (value && value.id === 6) {
-      this.employeeFrom
-        .get('subDepartment')
-        .setValidators([Validators.required]);
-      this.employeeFrom.get('subDepartment').updateValueAndValidity();
-      this.employeeFrom.get('subDepartment').setValue(null);
-    } else {
-      this.employeeFrom
-        .get('subDepartment')
-        .removeValidators([Validators.required]);
-      this.employeeFrom.get('subDepartment').updateValueAndValidity();
-      this.employeeFrom.get('subDepartment').setValue(null);
-    }
+  private get isDelivery(): boolean {
+    const department = this.editMode
+      ? this.employeeFrom.value.department
+      : this.person?.department;
+    return department?.id === DELIVERY;
   }
 
-  getValueFromForm(field: string, option?: string): string {
-    const value = this.employeeFrom.get(field).value;
-    return option ? value[option] : value;
+  private get positions(): ICommon[] {
+    const { department, subDepartment } = this.employeeFrom.value;
+    const id = (subDepartment ?? department)?.id;
+    return positionTypes.filter((el) => el.department.id === id);
   }
 
-  get employmentType() {
-    return employmentTypes;
+  private updateSubDepartment() {
+    const control = this.employeeFrom.get('subDepartment');
+    control.setValidators(this.isDelivery ? Validators.required : null);
+    control.updateValueAndValidity();
   }
 
-  get status() {
-    return statusTypes;
-  }
-
-  get departments() {
-    return departmentTypes;
-  }
-
-  get subDepartments() {
-    return subDepartmentTypes;
-  }
-
-  get positions() {
-    const department = this.employeeFrom.get('department').value;
-    const subDepartment = this.employeeFrom.get('subDepartment').value;
-    return positionTypes.filter(
-      (el) =>
-        el.department.id === (subDepartment ? subDepartment.id : department.id),
-    );
-  }
-
-  get levels() {
-    return qualificationLevel;
-  }
-
-  get units() {
-    return unitTypes;
-  }
-
-  get countries() {
-    return countriesType;
+  /** Unset choices are saved as empty objects. */
+  private getSavedValue(name: string) {
+    const value = this.person[name];
+    if (value && typeof value === 'object')
+      return value.id === undefined || value.name === 'Pending' ? null : value;
+    return value === PLACEHOLDER_NAME ? null : (value ?? null);
   }
 }

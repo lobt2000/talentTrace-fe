@@ -1,91 +1,37 @@
 <app-ui-page [defaultBreadcrumb]="defaultBreadcrumb">
   <ng-container pageName>{{ title | translate }}</ng-container>
   <ng-container pageContent>
-    <div class="w-100 h-100 position-relative">
-      <mat-tab-group #stepper>
-        <mat-tab class="position-relative">
-          <ng-template mat-tab-label>
-            @if (!isCreation) {
-              <div class="d-flex position-absolute top-8 right--100">
-                @if (candidate_form?.disabled) {
-                  <button
-                    class="short-info-edit d-flex align-items-center cursor-pointer"
-                    (click)="candidate_form.enable()"
-                  >
-                    <mat-icon>border_color</mat-icon>
-                  </button>
-                }
-                @if (candidate_form?.enabled) {
-                  <button
-                    class="short-info-edit d-flex align-items-center cursor-pointer mr-2"
-                    (click)="onEditForm()"
-                  >
-                    <mat-icon class="save-style">done</mat-icon>
-                  </button>
-                }
-                @if (candidate_form?.enabled) {
-                  <button
-                    class="short-info-edit d-flex align-items-center cursor-pointer"
-                    (click)="resetFormChanges()"
-                  >
-                    <mat-icon>close</mat-icon>
-                  </button>
-                }
-              </div>
-            }
-            General info
-          </ng-template>
-          <app-candidate-profile
-            [id]="id"
-            [candidate_details]="candidate_details"
-            (formUpdate)="updateCandidateForm($event)"
-          ></app-candidate-profile>
-        </mat-tab>
-        @if (!isCreation) {
-          <mat-tab class="position-relative">
-            <ng-template mat-tab-label>
-              @if (isAvailableUpdating) {
-                <div class="d-flex position-absolute top-8 right--100">
-                  <button
-                    class="short-info-edit d-flex align-items-center cursor-pointer mr-2"
-                    (click)="onEditStages()"
-                  >
-                    <mat-icon class="save-style">done</mat-icon>
-                  </button>
-                </div>
-              }
-              Interviewing stage
-            </ng-template>
-            @if (select && select === 1) {
-              <app-inteviewing-stage
-                [stages]="stages"
-                [vacanciesIds]="vacanciesIds"
-                (updateStages)="updateInterviewStages($event)"
-              ></app-inteviewing-stage>
-            }
+    @if (candidate_details) {
+      @if (isCreation) {
+        <app-candidate-profile
+          [isCreation]="true"
+          [candidate_details]="candidate_details"
+          (saved)="onSave($event)"
+        ></app-candidate-profile>
+      } @else {
+        <div class="page-actions">
+          <button type="button" class="btn btn-danger" (click)="onDelete()">
+            {{ "Delete" | translate }}
+          </button>
+        </div>
+        <mat-tab-group>
+          <mat-tab label="General info">
+            <app-candidate-profile
+              [candidate_details]="candidate_details"
+              (saved)="onSave($event)"
+            ></app-candidate-profile>
           </mat-tab>
-        }
-      </mat-tab-group>
-      <div
-        class="action position-absolute top--50 right-50 d-flex align-items-center justify-content-center"
-      >
-        @if (isCreation) {
-          <button
-            class="default-stepper-button btn-default-green w-100 mt-0"
-            (click)="onSave()"
-          >
-            Save
-          </button>
-        }
-        @if (!isCreation) {
-          <button
-            class="default-stepper-button btn-default-red w-100 mt-0"
-            (click)="onDelete()"
-          >
-            Delete
-          </button>
-        }
-      </div>
-    </div>
+          <mat-tab label="Interviews">
+            <ng-template matTabContent>
+              <app-inteviewing-stage
+                [id]="id"
+                [vacancies]="candidate_details.vacanciesIds ?? []"
+                [vacancyId]="vacancyId"
+              ></app-inteviewing-stage>
+            </ng-template>
+          </mat-tab>
+        </mat-tab-group>
+      }
+    }
   </ng-container>
 </app-ui-page>

@@ -1,26 +1,19 @@
 import { NgModule } from '@angular/core';
-import { BrowserModule } from '@angular/platform-browser';
-import {
-  provideHttpClient,
-  withInterceptorsFromDi,
-} from '@angular/common/http';
-import { CommonModule } from '@angular/common';
-import { FormsModule, ReactiveFormsModule } from '@angular/forms';
+import { MatIconModule } from '@angular/material/icon';
+import { RouterModule } from '@angular/router';
+import { TranslatePipe } from '@ngx-translate/core';
+import { SharedModule } from '../shared/shared.module';
 import { InitialPageComponent } from './initial-page.component';
 import { InitialPageRoutingModule } from './initial-page-routing.module';
-import { TranslateModule } from '@ngx-translate/core';
-import { SharedModule } from '../shared/shared.module';
 
 @NgModule({
   declarations: [InitialPageComponent],
   imports: [
-    CommonModule,
-    FormsModule,
-    ReactiveFormsModule,
-    InitialPageRoutingModule,
-    TranslateModule,
+    MatIconModule,
+    RouterModule,
+    TranslatePipe,
     SharedModule,
+    InitialPageRoutingModule,
   ],
-  providers: [provideHttpClient(withInterceptorsFromDi())],
 })
 export class InitialPageModule {}

@@ -1,96 +1,31 @@
-import {
-  Component,
-  EventEmitter,
-  Input,
-  OnDestroy,
-  Output,
-} from '@angular/core';
-import { CommonModule } from '@angular/common';
-import {
-  trigger,
-  transition,
-  style,
-  animate,
-  state,
-} from '@angular/animations';
+import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { MatIconModule } from '@angular/material/icon';
-import { ClickOutsideDirective } from 'src/app/shared/directives/click-outside.directive';
 import {
   IPersonChange,
   PersonEventTitle,
 } from '../../models/person-change.interface';
-import {
-  OptionType,
-  OptionTypeKeys,
-} from 'src/app/shared/constansts/optionType.model';
-import { FadeAniimationDirective } from 'src/app/shared/directives/fade-aniimation.directive';
-import { IAnimationProperty } from 'src/app/shared/interfaces/animation-property.interface';
+import { OptionTypeKeys } from 'src/app/shared/constansts/optionType.model';
+import { ImageSrcPipe } from 'src/app/shared/pipes/image-src.pipe';
 
 @Component({
   selector: 'app-person-card',
-  imports: [
-    CommonModule,
-    MatIconModule,
-    ClickOutsideDirective,
-    FadeAniimationDirective,
-  ],
+  imports: [MatIconModule, ImageSrcPipe],
   templateUrl: './person-card.component.html',
-  styleUrls: ['./person-card.component.scss'],
-  animations: [
-    trigger('enterLeaveTrigger', [
-      state(
-        'open',
-        style({
-          transform: 'rotateY(0deg)',
-        }),
-      ),
-      state(
-        'closed',
-        style({
-          transform: 'rotateY(-180deg)',
-        }),
-      ),
-      transition('open => closed', [animate('0.6s ease-in')]),
-      transition('closed => open', [animate('0.6s ease-in')]),
-    ]),
-  ],
 })
-export class PersonCardComponent implements OnDestroy {
-  isOpenOption: boolean = true;
-
-  animationProperty: IAnimationProperty = {
-    childClassName: 'rotate-side',
-    parentClassName: 'card-side-block',
-    isFirstInit: true,
-  };
+export class PersonCardComponent {
+  /** Offers to add the person instead of changing or removing them. */
   @Input() isChangingMember: boolean = false;
-  @Input() person;
+  @Input({ required: true }) person;
   @Input() itemTitle: string = 'team';
   @Input() isAvailableUpdate: boolean = true;
-  @Output() triggerEvent: EventEmitter<any> = new EventEmitter();
+  @Output() triggerEvent: EventEmitter<Partial<IPersonChange>> =
+    new EventEmitter();
 
-  constructor() {}
-
-  onTriggerChangeSide(value?) {
-    this.isOpenOption = value || !this.isOpenOption;
+  onTriggerEvent(type: OptionTypeKeys) {
+    this.triggerEvent.emit({
+      type,
+      title: PersonEventTitle[type],
+      member: this.person,
+    });
   }
-
-  onTriggerEvent(value: string) {
-    let body: Partial<IPersonChange>;
-    const change = OptionType[OptionType.CHANGE];
-    if (OptionType[value]) {
-      body = {
-        type: value as OptionTypeKeys,
-        title: PersonEventTitle[value],
-        member: this.person,
-      };
-    }
-    this.triggerEvent.emit(body);
-  }
-
-  get currUserId() {
-    return JSON.parse(localStorage.getItem('userData')).id;
-  }
-
-  ngOnDestroy(): void {}
 }

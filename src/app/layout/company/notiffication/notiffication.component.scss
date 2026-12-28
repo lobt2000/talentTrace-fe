@@ -1,20 +1,16 @@
-@use "tools" as *;
-
-.notiffication-date {
-  @include size(150px, 50px);
-  background-color: #fdb75a;
-  border-radius: 10px;
-  text-align: center;
-  line-height: 50px;
+.day {
+  margin: 24px 0 10px;
+  color: var(--muted);
 }
 
-.notiffication-block {
-  background-color: #27373a;
-  border-radius: 5px;
-}
+.request {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 10px;
 
-:host {
-  .notiffication-content {
-    overflow-y: auto;
+  div {
+    flex: 1 1 300px;
   }
 }

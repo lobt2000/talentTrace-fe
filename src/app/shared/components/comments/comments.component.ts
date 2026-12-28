@@ -1,10 +1,8 @@
 import { Component } from '@angular/core';
-import { MatIconModule } from '@angular/material/icon';
 
+/** Planned: the API has no comments yet. */
 @Component({
   selector: 'app-comments',
   templateUrl: './comments.component.html',
-  styleUrls: ['./comments.component.scss'],
-  imports: [MatIconModule],
 })
 export class CommentsComponent {}

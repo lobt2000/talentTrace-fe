@@ -1,107 +1,40 @@
-<main class="component-background">
-  <section class="login-block">
-    <h2>Resetting password</h2>
-    <p class="login-block__text">
-      Please write your email for resetting password
-    </p>
-    <form [formGroup]="formUpdatePass">
-      <div class="default-formField" appearance="fill">
-        <input
-          class="default-input"
-          matInput
-          [formControlName]="'password'"
-          required
-          [type]="hidePass ? 'password' : 'text'"
-        />
-        <span class="default-label">Password</span>
-        <button
-          class="hide-password-button"
-          mat-icon-button
-          matSuffix
-          (click)="hidePass = !hidePass"
-          [attr.aria-label]="'Hide password'"
-          [attr.aria-pressed]="hidePass"
-        >
-          <mat-icon style="color: white">{{
-            hidePass ? "visibility_off" : "visibility"
-          }}</mat-icon>
+<main class="auth-page">
+  <section class="auth-card">
+    <a class="brand" routerLink="/home">
+      <img src="assets/img/logo2.0.png" alt="" />TalentTrace
+    </a>
+    <h1>{{ "Choose your password" | translate }}</h1>
+    @if (hasInvite) {
+      <form class="auth-form" [formGroup]="form" (ngSubmit)="onSubmit()">
+        <app-password-field
+          [control]="getControl('password')"
+          autocomplete="new-password"
+          hint="8–30 characters: upper and lower case, a number and a symbol"
+        ></app-password-field>
+        <app-password-field
+          [control]="getControl('confirmPassword')"
+          autocomplete="new-password"
+          label="Repeat the password"
+        ></app-password-field>
+        @if (
+          form.hasError("mismatch") && getControl("confirmPassword").touched
+        ) {
+          <p class="form-error" role="alert">
+            {{ "The passwords are not the same" | translate }}
+          </p>
+        }
+        <button type="submit" class="btn btn-main">
+          {{ "Save and sign in" | translate }}
         </button>
-        <!-- <div class="password-info">
-        <mat-icon>help</mat-icon>
-        <div class="password-info-layer"></div>
-      </div> -->
-        @if (
-          formUpdatePass.get("password").hasError("pattern") &&
-          !formUpdatePass.get("password").hasError("required")
-        ) {
-          <mat-error class="default-input-error-message">
-            * Width 8-30, At least one: upper & lower letter, number, special
-            sympol
-          </mat-error>
-        }
-        @if (formUpdatePass.get("password").hasError("required")) {
-          <mat-error class="default-input-error-message">
-            Password is <strong>required</strong>
-          </mat-error>
-        }
-      </div>
-      <div class="default-formField" appearance="fill">
-        <input
-          class="default-input"
-          matInput
-          [formControlName]="'confirmPassword'"
-          required
-          [type]="hideConfirmPass ? 'password' : 'text'"
-        />
-        <span class="default-label">Confirm Password</span>
-        <button
-          class="hide-password-button"
-          mat-icon-button
-          matSuffix
-          (click)="hideConfirmPass = !hideConfirmPass"
-          [attr.aria-label]="'Hide password'"
-          [attr.aria-pressed]="hideConfirmPass"
-        >
-          <mat-icon style="color: white">{{
-            hideConfirmPass ? "visibility_off" : "visibility"
-          }}</mat-icon>
-        </button>
-        @if (
-          formUpdatePass.get("confirmPassword").hasError("pattern") &&
-          !formUpdatePass.get("confirmPassword").hasError("required")
-        ) {
-          <mat-error class="default-input-error-message">
-            * Width 8-30, At least one: upper & lower letter, number, special
-            sympol
-          </mat-error>
-        }
-        @if (
-          formUpdatePass.get("confirmPassword").hasError("notmatch") &&
-          !formUpdatePass.get("confirmPassword").hasError("pattern") &&
-          !formUpdatePass.get("confirmPassword").hasError("required")
-        ) {
-          <mat-error class="default-input-error-message">
-            Please enter a valid confirm password
-          </mat-error>
-        }
-        @if (formUpdatePass.get("confirmPassword").hasError("required")) {
-          <mat-error class="default-input-error-message">
-            Confirm Password is <strong>required</strong>
-          </mat-error>
-        }
-      </div>
-    </form>
-
-    <button
-      [class]="formUpdatePass.valid ? 'btn-grey' : 'btn-blue'"
-      [disabled]="!formUpdatePass.valid"
-      class="default-button w-60"
-      (click)="onSubmit()"
-    >
-      Update Password
-    </button>
-    <button class="default-button btn-default-blue mt-45" (click)="goBack()">
-      Back
-    </button>
+      </form>
+    } @else {
+      <p>
+        {{
+          "This invite link is incomplete. Ask your company to send you a new one."
+            | translate
+        }}
+      </p>
+      <a class="btn" routerLink="/login">{{ "Back to sign in" | translate }}</a>
+    }
   </section>
 </main>

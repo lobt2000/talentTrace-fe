@@ -1,7 +1,6 @@
 import { NgModule } from '@angular/core';
 import { RouterModule, Routes } from '@angular/router';
 import { CompanyComponent } from './company.component';
-import { IsCompanyGuard } from 'src/app/shared/guards/is-company.guard';
 
 const routes: Routes = [
   {

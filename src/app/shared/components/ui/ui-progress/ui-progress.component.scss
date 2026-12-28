@@ -1,11 +1,27 @@
 :host {
-  margin-top: 10px;
   display: block;
+  width: 100%;
+  margin-top: 10px;
 }
-.progress-container {
-  height: 13px;
+
+.labels {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 4px;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+
+.track {
+  height: 6px;
   border-radius: 3px;
-  background-color: #d0d0d0;
-  margin: 0% auto;
+  background: var(--surface-2);
   overflow: hidden;
+
+  div {
+    height: 100%;
+    max-width: 100%;
+    border-radius: 3px;
+  }
 }

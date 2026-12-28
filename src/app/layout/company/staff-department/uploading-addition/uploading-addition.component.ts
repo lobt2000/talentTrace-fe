@@ -1,5 +1,4 @@
 import { Component, OnInit } from '@angular/core';
-import { ActivatedRoute } from '@angular/router';
 import { BreadcrumbsService } from 'src/app/service/breadcrumbs.service';
 import { ColumnModel } from 'src/app/shared/models/column.model';
 
@@ -41,28 +40,9 @@ export class UploadingAdditionComponent implements OnInit {
       id: 1,
     },
   ];
-  defaultQueryParams = {
-    actionType: 'creation',
-    creationType: 'uploading',
-    id: null,
-  };
-  constructor(
-    private breadcrumbsService: BreadcrumbsService,
-    private route: ActivatedRoute,
-  ) {}
+  constructor(private breadcrumbsService: BreadcrumbsService) {}
 
   ngOnInit(): void {
-    this.defaultQueryParams = {
-      actionType: this.route.snapshot.queryParams['actionType'] || 'creation',
-      creationType: this.route.snapshot.queryParams['type'],
-      id: this.route.snapshot.queryParams['id'],
-    };
-
-    this.breadcrumbsService.addBreadcrumbs({
-      label:
-        this.defaultQueryParams.actionType.charAt(0).toUpperCase() +
-        this.defaultQueryParams.actionType.slice(1),
-      value: this.defaultQueryParams.actionType,
-    });
+    this.breadcrumbsService.setTrail({ label: 'Import', value: 'import' });
   }
 }

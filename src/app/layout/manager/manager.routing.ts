@@ -14,7 +14,7 @@ const routes: Routes = [
       {
         path: 'vacancy-dashboard',
         loadChildren: () =>
-          import('./vacancy-dashboard/vancancy-dashboard.module').then(
+          import('./vacancy-dashboard/vacancy-dashboard.module').then(
             (m) => m.VacancyDashboardModule,
           ),
       },

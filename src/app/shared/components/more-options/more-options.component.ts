@@ -1,71 +1,32 @@
-import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { MatIconModule } from '@angular/material/icon';
+import { MatMenuModule } from '@angular/material/menu';
 import { IOptions } from '../../interfaces/options.interface';
-import {
-  trigger,
-  state,
-  style,
-  animate,
-  transition,
-} from '@angular/animations';
-import { ClickOutsideDirective } from '../../directives/click-outside.directive';
-import { FadeAniimationDirective } from '../../directives/fade-aniimation.directive';
-import { IAnimationProperty } from '../../interfaces/animation-property.interface';
 
 @Component({
   selector: 'app-more-options',
-  imports: [
-    CommonModule,
-    MatIconModule,
-    ClickOutsideDirective,
-    FadeAniimationDirective,
-  ],
-  templateUrl: './more-options.component.html',
-  styleUrls: ['./more-options.component.scss'],
-  animations: [
-    trigger('enterLeaveTrigger', [
-      state(
-        'open',
-        style({
-          opacity: 1,
-        }),
-      ),
-      state(
-        'closed',
-        style({
-          opacity: 0,
-        }),
-      ),
-      transition('open => closed', [animate('0.3s')]),
-      transition('closed => open', [animate('0.3s 0.2s')]),
-    ]),
-  ],
+  imports: [MatIconModule, MatMenuModule],
+  template: `
+    <button
+      type="button"
+      class="icon-btn"
+      aria-label="More actions"
+      [matMenuTriggerFor]="menu"
+      (click)="$event.stopPropagation()"
+    >
+      <mat-icon>more_vert</mat-icon>
+    </button>
+    <mat-menu #menu="matMenu">
+      @for (option of optionsList; track option.type) {
+        <button mat-menu-item (click)="triggerAction.emit(option)">
+          <mat-icon>{{ option.icon.name }}</mat-icon>
+          {{ option.name }}
+        </button>
+      }
+    </mat-menu>
+  `,
 })
-export class MoreOptionsComponent implements OnInit {
-  @Input() optionsList: Array<IOptions>;
-  @Output() onTriggerAction: EventEmitter<any> = new EventEmitter();
-  isOptions: boolean = false;
-  animationProperty: IAnimationProperty = {
-    childClassName: 'fade',
-    parentClassName: 'options-container',
-    isFirstInit: false,
-  };
-  constructor() {}
-
-  ngOnInit(): void {}
-
-  triggerAction(option) {
-    this.changeStateOfOption(false);
-    this.onTriggerAction.emit(option);
-  }
-  changeStateOfOption(value: boolean, e?) {
-    if (
-      e &&
-      ([...e.target.classList].includes('option-block') ||
-        [...e.target.parentElement.classList].includes('option-block'))
-    )
-      return;
-    this.isOptions = value;
-  }
+export class MoreOptionsComponent {
+  @Input() optionsList: Array<IOptions> = [];
+  @Output() triggerAction: EventEmitter<IOptions> = new EventEmitter();
 }

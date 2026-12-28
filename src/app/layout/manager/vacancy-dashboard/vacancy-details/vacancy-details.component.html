@@ -1,55 +1,47 @@
 <app-ui-page [defaultBreadcrumb]="defaultBreadcrumb">
   <ng-container pageName>{{ title | translate }}</ng-container>
   <ng-container pageContent>
-    <div class="w-100 h-100 position-relative">
-      <mat-tab-group #stepper>
+    <div class="page-actions">
+      @if (isCreation) {
+        <button type="button" class="btn btn-main" (click)="onSave()">
+          Create vacancy
+        </button>
+      } @else if (canEdit) {
+        <button type="button" class="btn btn-danger" (click)="onDelete()">
+          Delete
+        </button>
+      }
+    </div>
+    @if (vacancy_details) {
+      <mat-tab-group [(selectedIndex)]="select">
         <mat-tab label="Candidates">
-          @if (selectNotANull && select === 0) {
+          <ng-template matTabContent>
             <app-candidates-list
-              (updateCandidate)="vacancy_details.candidates = $event"
               [id]="id"
+              [draft]="vacancy_details.candidates"
+              (updateCandidate)="vacancy_details.candidates = $event"
             ></app-candidates-list>
-          }
+          </ng-template>
         </mat-tab>
         <mat-tab label="Job details">
           <app-vacancy-form
             [isCreation]="isCreation"
+            [canEdit]="canEdit"
             [vacancy_details]="vacancy_details"
-            (changeFormValue)="onChangeFormValue($event)"
+            (formReady)="vacancy_form = $event"
             (editFormValue)="onEditForm($event)"
           ></app-vacancy-form>
         </mat-tab>
         <mat-tab label="Hiring team">
-          @if (select && select === 2) {
+          <ng-template matTabContent>
             <app-hiring-team
-              [hiringTeam]="vacancy_details?.managers ?? []"
+              [hiringTeam]="vacancy_details.managers"
               [managers]="managers"
-              (changeHiringTeam)="vacancy_details.managers = $event"
+              (changeHiringTeam)="onChangeTeam($event)"
             ></app-hiring-team>
-          }
+          </ng-template>
         </mat-tab>
       </mat-tab-group>
-
-      <div
-        class="action position-absolute top--50 right-50 d-flex align-items-center justify-content-center"
-      >
-        @if (isCreation) {
-          <button
-            class="default-stepper-button btn-default-green w-100 mt-0"
-            (click)="onSave()"
-          >
-            Save
-          </button>
-        }
-        @if (!isCreation) {
-          <button
-            class="default-stepper-button btn-default-red w-100 mt-0"
-            (click)="onDelete()"
-          >
-            Delete
-          </button>
-        }
-      </div>
-    </div>
+    }
   </ng-container>
 </app-ui-page>

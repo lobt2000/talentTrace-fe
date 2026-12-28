@@ -1,6 +1,4 @@
-import { Component, OnInit } from '@angular/core';
-import { Router } from '@angular/router';
-import { CommonUrls } from '../shared/constansts/common/common.constants';
+import { Component } from '@angular/core';
 
 @Component({
   selector: 'app-initial-page',
@@ -8,16 +6,22 @@ import { CommonUrls } from '../shared/constansts/common/common.constants';
   styleUrls: ['./initial-page.component.scss'],
   standalone: false,
 })
-export class InitialPageComponent implements OnInit {
-  constructor(private router: Router) {}
-
-  ngOnInit(): void {}
-
-  goToLogin() {
-    this.router.navigate([CommonUrls.Login]);
-  }
-
-  goToRegistration() {
-    this.router.navigate([CommonUrls.Registration]);
-  }
+export class InitialPageComponent {
+  readonly features = [
+    {
+      icon: 'work_outline',
+      title: 'Vacancies',
+      text: 'Keep the job details, the hiring team and the candidates of every position in one place.',
+    },
+    {
+      icon: 'record_voice_over',
+      title: 'Interviews',
+      text: 'Record each interview stage with files, notes and skill scores.',
+    },
+    {
+      icon: 'insights',
+      title: 'Performance',
+      text: 'Collect technical, English and general feedback for your employees.',
+    },
+  ];
 }

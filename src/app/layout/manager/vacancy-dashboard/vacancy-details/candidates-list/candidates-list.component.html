@@ -1,46 +1,23 @@
-<div class="tab-container">
-  <div
-    class="candidates-header d-flex align-items-center justify-content-between"
-  >
-    <app-ui-search></app-ui-search>
-    <div class="actions d-flex align-items-center justify-content-between">
-      <button
-        class="add d-flex align-items-center justify-content-center p-1 cursor-pointer position-relative ml-2 mr-2"
-        (click)="onAddCandidate()"
-      >
-        <mat-icon> add </mat-icon>
-      </button>
-
-      <!-- <button
-      class="compare d-flex align-items-center justify-content-center p-1 cursor-pointer position-relative"
-      >
-      <mat-icon> widgets </mat-icon>
-      <div class="comparing-count position-absolute">2</div>
-    </button> -->
-      <!-- <app-ui-filter [filtersList]="filterList"></app-ui-filter> -->
-
-      <!-- <app-ui-sort [sortsList]="sortsList"></app-ui-sort> -->
-    </div>
-  </div>
-  @if (candidates?.length) {
-    <div class="candidates-body d-flex align-items-start justify-content-start">
-      @for (item of candidates; track item) {
-        <app-candidate-card
-          [candidate]="item"
-          [moreOptions]="candidateOption"
-          [vacancyId]="id"
-          (goToItem)="onGoToCandidate($event)"
-          (triggerAction)="actionTrigger($event, item)"
-        ></app-candidate-card>
-      }
-    </div>
-  } @else {
-    <div
-      class="noItem card-add white d-flex align-items-center colDir justify-content-center position-relative"
-    >
-      <mat-icon class="position-absolute">reply</mat-icon>
-      <h3 class="mb-3">For now you have no item!!!</h3>
-      <h3>Please click on PLUS button above</h3>
-    </div>
+<div class="toolbar">
+  <app-ui-search (changed)="query = $event"></app-ui-search>
+  <button type="button" class="btn btn-main" (click)="onAddCandidate()">
+    <mat-icon>add</mat-icon>{{ "Add a candidate" | translate }}
+  </button>
+</div>
+<div class="card-grid">
+  @for (item of visibleCandidates; track item.id) {
+    <app-candidate-card
+      [candidate]="item"
+      [moreOptions]="candidateOption"
+      [vacancyId]="id"
+      (goToItem)="onGoToCandidate($event)"
+      (triggerAction)="onRemove(item)"
+    ></app-candidate-card>
+  } @empty {
+    <p class="empty">
+      {{
+        candidates.length ? "Nobody matches your search" : "No candidates yet"
+      }}
+    </p>
   }
 </div>

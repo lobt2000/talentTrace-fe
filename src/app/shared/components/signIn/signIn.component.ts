@@ -1,71 +1,52 @@
+import { TranslatePipe } from '@ngx-translate/core';
 import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
 import {
-  FormsModule,
+  FormBuilder,
+  FormControl,
+  FormGroup,
   ReactiveFormsModule,
-  UntypedFormBuilder,
-  UntypedFormGroup,
   Validators,
 } from '@angular/forms';
-import { UserType } from '../../constansts/user-type.model';
-import { CommonModule } from '@angular/common';
-import { MatButtonModule } from '@angular/material/button';
-import { MatIconModule } from '@angular/material/icon';
-import { MatStepperModule } from '@angular/material/stepper';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatInputModule } from '@angular/material/input';
 import { RouterModule } from '@angular/router';
+import { UserType } from '../../constansts/user-type.model';
+import { PasswordFieldComponent } from '../password-field/password-field.component';
 
 @Component({
   selector: 'app-signIn',
   templateUrl: './signIn.component.html',
-  styleUrls: ['./signIn.component.scss'],
   imports: [
-    CommonModule,
+    TranslatePipe,
     ReactiveFormsModule,
-    FormsModule,
-    MatStepperModule,
-    MatIconModule,
-    MatButtonModule,
+    MatFormFieldModule,
+    MatInputModule,
     RouterModule,
+    PasswordFieldComponent,
   ],
 })
 export class SignInComponent implements OnInit {
-  form: UntypedFormGroup;
+  form: FormGroup;
   @Input() typeOfUser: string = UserType.User;
   @Output() formValue: EventEmitter<any> = new EventEmitter();
-  constructor(private fb: UntypedFormBuilder) {}
+
+  constructor(private fb: FormBuilder) {}
 
   ngOnInit(): void {
-    this.buildForm();
-  }
-
-  buildForm() {
     this.form = this.fb.group({
-      email: this.fb.control('pantonushyn@binariks.com', [
-        Validators.required,
-        Validators.email,
-      ]),
-      companyEmail: this.fb.control(
-        'bkolodiy@gmail.com',
-        this.typeOfUser == UserType.User
-          ? [Validators.required, Validators.email]
-          : [],
-      ),
-      password: this.fb.control('adasA231@dasdas', [
-        Validators.required,
-        Validators.pattern(
-          '^(?=.*[a-z])(?=.*[A-Z])(?=.*\\d)(?=.*[#$@!%&|?\\/<>~""\'\';:*?])[A-Za-z\\d#$@!%&|?\\/<>~""\'\';:*?]{8,30}$',
-        ),
-      ]),
+      email: ['', [Validators.required, Validators.email]],
+      ...(this.typeOfUser === UserType.User && {
+        companyEmail: ['', [Validators.required, Validators.email]],
+      }),
+      password: ['', [Validators.required]],
     });
   }
 
-  submitForm() {
-    console.log(this.form.valid);
+  get password() {
+    return this.form.get('password') as FormControl;
+  }
 
-    if (this.form.valid) {
-      const body = { ...this.form.getRawValue() };
-      if (!this.form.get('companyEmail').hasValidator(Validators.required))
-        delete body.companyEmail;
-      this.formValue.emit(body);
-    }
+  submitForm() {
+    if (this.form.valid) this.formValue.emit(this.form.getRawValue());
   }
 }

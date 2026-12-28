@@ -1,18 +1,13 @@
 import { Injectable } from '@angular/core';
 import { permissionsIds } from '../shared/constansts/permissions';
-import { BehaviorSubject } from 'rxjs';
 
+/** For the unfinished permissions dialog. */
 @Injectable({
   providedIn: 'root',
 })
 export class PermissionService {
-  private canUpdateInterviewStageBS = new BehaviorSubject<boolean>(false);
-  canUpdateInterviewStage$ = this.canUpdateInterviewStageBS.asObservable();
-
-  constructor() {}
-
   getCorrectPermissions(res) {
-    let permissions = {};
+    const permissions = {};
 
     for (const prop in res) {
       if (res[prop] && res[prop].subpermission.some((el) => el.checked)) {
@@ -43,20 +38,5 @@ export class PermissionService {
       }
     }
     return Object.values(permissions).length ? permissions : null;
-  }
-
-  canUpdateInterviewStage(managers): boolean {
-    return managers?.some((manager) => manager.id === this.currUserId);
-  }
-  setCanUpdateInterviewStage(turn: boolean) {
-    this.canUpdateInterviewStageBS.next(turn);
-  }
-
-  get getCanUpdateInterviewStageValue(): boolean {
-    return this.canUpdateInterviewStageBS.value;
-  }
-
-  get currUserId() {
-    return JSON.parse(localStorage.getItem('userData'))?.id;
   }
 }

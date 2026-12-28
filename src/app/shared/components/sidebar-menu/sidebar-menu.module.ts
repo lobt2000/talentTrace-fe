@@ -1,12 +1,13 @@
-import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { SidebarMenuComponent } from './sidebar-menu.component';
+import { NgModule } from '@angular/core';
+import { MatIconModule } from '@angular/material/icon';
 import { RouterModule } from '@angular/router';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslatePipe } from '@ngx-translate/core';
+import { SidebarMenuComponent } from './sidebar-menu.component';
 
 @NgModule({
   declarations: [SidebarMenuComponent],
-  imports: [CommonModule, RouterModule, TranslateModule],
+  imports: [CommonModule, MatIconModule, RouterModule, TranslatePipe],
   exports: [SidebarMenuComponent],
 })
 export class SidebarMenuModule {}

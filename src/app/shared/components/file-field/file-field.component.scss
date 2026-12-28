@@ -1,0 +1,46 @@
+:host {
+  display: block;
+}
+
+video {
+  display: block;
+  width: 100%;
+  max-height: 60vh;
+  border-radius: var(--radius-s);
+  background: #000;
+}
+
+pdf-viewer {
+  display: block;
+  height: min(70vh, 900px);
+  border-radius: var(--radius-s);
+  background: var(--surface-2);
+  overflow: hidden;
+}
+
+.btn {
+  margin-top: 12px;
+}
+
+.drop {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  padding: 36px 20px;
+  border: 2px dashed var(--line);
+  border-radius: var(--radius-s);
+  text-align: center;
+  cursor: pointer;
+
+  &:hover,
+  &:focus-within {
+    border-color: var(--accent);
+  }
+
+  mat-icon {
+    color: var(--accent);
+    font-size: 40px;
+    width: 40px;
+    height: 40px;
+  }
+}

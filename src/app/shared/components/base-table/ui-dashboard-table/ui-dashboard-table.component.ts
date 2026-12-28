@@ -1,7 +1,7 @@
-import { Component, Input, OnInit, Output, EventEmitter } from '@angular/core';
-import { BaseTableComponent } from '../base-table.component';
-import { TranslateService } from '@ngx-translate/core';
+import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { ColumnModel } from 'src/app/shared/models/column.model';
+
+const DATE_FIELDS = ['startDate', 'createDate'];
 
 @Component({
   selector: 'app-ui-dashboard-table',
@@ -9,41 +9,42 @@ import { ColumnModel } from 'src/app/shared/models/column.model';
   styleUrls: ['./ui-dashboard-table.component.scss'],
   standalone: false,
 })
-export class UiDashboardTableComponent
-  extends BaseTableComponent
-  implements OnInit
-{
-  isLoading: boolean = false;
-  customSort = { column: 'lastDueDate', order: true };
-  @Input() columns: ColumnModel[];
-  @Input() rows: any[];
+export class UiDashboardTableComponent {
+  @Input() columns: ColumnModel[] = [];
+  @Input() rows: any[] | null = [];
   @Output() goToPermissions: EventEmitter<any> = new EventEmitter();
   @Output() goToItem: EventEmitter<any> = new EventEmitter();
-  constructor(private translate: TranslateService) {
-    super(translate);
+
+  sortField: string | null = null;
+  isSortAsc: boolean = true;
+
+  get sortedRows(): any[] {
+    const rows = [...(this.rows ?? [])];
+    if (!this.sortField) return rows;
+    const direction = this.isSortAsc ? 1 : -1;
+    return rows.sort((a, b) => direction * this.compare(a, b));
   }
 
-  ngOnInit(): void {}
-
-  getArrowClass(index: number): string {
-    let arrow: string;
-    if (index !== this.activeIndex) {
-      arrow = '';
-    } else {
-      if (this.isSortAsc) {
-        arrow = 'up';
-      } else {
-        arrow = 'down';
-      }
-    }
-    return arrow;
+  onSort({ field }: ColumnModel) {
+    this.isSortAsc = this.sortField === field ? !this.isSortAsc : true;
+    this.sortField = field;
   }
 
-  onGoToPermissions(item) {
-    this.goToPermissions.emit(item);
+  getSortState({ field }: ColumnModel): 'ascending' | 'descending' | null {
+    if (this.sortField !== field) return null;
+    return this.isSortAsc ? 'ascending' : 'descending';
   }
 
-  onGoToItem(item) {
-    this.goToItem.emit(item);
+  isDate(field: string): boolean {
+    return DATE_FIELDS.includes(field);
+  }
+
+  private compare(a, b): number {
+    const [first, second] = [a, b].map((row) => row[this.sortField] ?? '');
+    return this.isDate(this.sortField)
+      ? new Date(first || 0).getTime() - new Date(second || 0).getTime()
+      : String(first).localeCompare(String(second), undefined, {
+          numeric: true,
+        });
   }
 }

@@ -15,40 +15,36 @@ export class VacancyDashboardService {
   ) {}
 
   onGetVacancyDetails(id: string): Observable<IRequest> {
-    return this.http.get<IRequest>(`api/v1/vacancies/${id}`);
+    return this.http.get<IRequest>(`/api/v1/vacancies/${id}`);
   }
 
   onGetAllVacancies(): Observable<IRequest> {
-    return this.http.get<IRequest>(`api/v1/vacancies`);
+    return this.http.get<IRequest>(`/api/v1/vacancies`);
   }
 
   onGetAllManagers(): Observable<IRequest> {
-    return this.http.get<IRequest>(`api/v1/managers`);
+    return this.http.get<IRequest>(`/api/v1/managers`);
   }
 
   onCreateVacancy(body): Observable<IRequest> {
-    return this.http.post<IRequest>('api/v1/vacancies', body);
+    return this.http.post<IRequest>('/api/v1/vacancies', body);
   }
 
   onDeleteVacancy(id: string): Observable<IRequest> {
-    return this.http.delete<IRequest>(`api/v1/vacancies/${id}`);
+    return this.http.delete<IRequest>(`/api/v1/vacancies/${id}`);
   }
 
   onUpdateVacancy(id: string, body): Observable<IRequest> {
-    return this.http.patch<IRequest>(`api/v1/vacancies/${id}`, body);
+    return this.http.patch<IRequest>(`/api/v1/vacancies/${id}`, body);
   }
 
   onGetAllVacancyCandidates(id: string): Observable<IRequest> {
-    return this.http.get<IRequest>(`api/v1/vacancies/${id}/candidates`);
+    return this.http.get<IRequest>(`/api/v1/vacancies/${id}/candidates`);
   }
 
-  onGetVacancyManager(id: string): Observable<IRequest> {
-    return this.http.get<IRequest>(`api/v1/vacancies/${id}/hiring_team`);
-  }
-
-  navigateToItem(route?) {
+  navigateToItem(id?: string) {
     const router = [CommonUrls.Manager, 'vacancy-dashboard'];
-    if (route) router.push(route);
+    if (id) router.push(id);
     this.router.navigate(router);
   }
 }

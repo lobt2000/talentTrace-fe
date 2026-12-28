@@ -1,49 +1,24 @@
-@use "tools" as *;
+.candidate {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(400px, 100%), 1fr));
+  align-items: start;
+  gap: 20px;
+}
 
-.tab-container {
-  @include size(100%, 100%);
-  padding: 20px;
-  transition: all ease-in-out 0.3s;
+.photo {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 20px;
 
-  .uploading-file {
-    height: calc(100vh - 240px) !important;
-    &.candidate-img {
-      @include size(70%, 60%!important);
-    }
-  }
-
-  .candidate-info-block {
-    background-color: #344c51;
-    @include size(35%, 530px);
-    border-radius: 5px;
-    box-shadow: 0 0 16px 0 rgba(0, 0, 0, 0.27);
-
-    .candidate-img {
-      @include size(70%, 60%);
-      border-radius: 5px;
-      object-fit: cover;
-    }
+  img {
+    width: 96px;
+    height: 96px;
+    border-radius: 50%;
+    object-fit: cover;
   }
 }
 
-.short-info-edit {
-  @include size(45px, 35px);
-  color: #fdb75a;
-  justify-content: space-evenly;
-  background-color: transparent;
-  border: 1px solid #fdb75a;
-  border-radius: 10px;
-  animation: 0.5s ease-in-out;
-  transition: all ease-in-out 0.3s;
-}
-
-:host ::ng-deep {
-  .ng2-pdf-viewer-container {
-    overflow-x: hidden !important;
-  }
-}
-
-.default-input {
-  text-overflow: ellipsis;
-  overflow-x: hidden;
+h2 {
+  margin-bottom: 12px;
 }

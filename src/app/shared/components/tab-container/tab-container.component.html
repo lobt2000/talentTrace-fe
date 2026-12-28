@@ -1,77 +1,19 @@
-<ul class="nav nav-tabs">
-  <li class="nav-item" (click)="changeTab('user')">
-    <a
-      data-target="#sign-in-user"
-      class="nav-link"
-      [class.active]="activeTab == 'user'"
-      role="tab"
-      data-toggle="tab"
-      aria-controls="active"
-      aria-expanded="true"
-    >
-      <span class="nav-title"> Manager </span>
-    </a>
-  </li>
-  <li class="nav-item" (click)="changeTab('company')">
-    <a
-      data-target="#sign-in-company"
-      class="nav-link"
-      [class.active]="activeTab == 'company'"
-      role="tab"
-      data-toggle="tab"
-      aria-controls="active"
-      aria-expanded="true"
-    >
-      <span class="nav-title"> Company </span>
-    </a>
-  </li>
-</ul>
-
-<div class="tab-content">
-  <div
-    role="tabpanel"
-    class="tab-pane"
-    [ngClass]="{ 'show active': activeTab == 'user' }"
-    id="sign-in-user"
-  >
-    @if (activeTab == "user") {
-      @switch (typeOfAction) {
-        @case ("login") {
+<mat-tab-group mat-stretch-tabs animationDuration="0">
+  @for (tab of tabs; track tab.type) {
+    <mat-tab [label]="tab.label | translate">
+      <ng-template matTabContent>
+        @if (typeOfAction === "login") {
           <app-signIn
-            [typeOfUser]="'user'"
+            [typeOfUser]="tab.type"
             (formValue)="onGetFormValue($event)"
           ></app-signIn>
-        }
-        @case ("registration") {
+        } @else {
           <app-signUp
-            [typeOfUser]="'user'"
+            [typeOfUser]="tab.type"
             (formValue)="onGetFormValue($event)"
           ></app-signUp>
         }
-      }
-    }
-  </div>
-  <div
-    role="tabpanel"
-    class="tab-pane"
-    [ngClass]="{ 'show active': activeTab == 'company' }"
-    id="sign-in-company"
-  >
-    @if (activeTab == "company") {
-      @switch (typeOfAction) {
-        @case ("login") {
-          <app-signIn
-            [typeOfUser]="'company'"
-            (formValue)="onGetFormValue($event)"
-          ></app-signIn>
-        }
-        @case ("registration") {
-          <app-signUp
-            [typeOfUser]="'company'"
-            (formValue)="onGetFormValue($event)"
-          ></app-signUp>
-        }
-      }
-    }
-  </div>
-</div>
+      </ng-template>
+    </mat-tab>
+  }
+</mat-tab-group>

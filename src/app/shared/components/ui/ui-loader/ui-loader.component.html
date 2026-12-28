@@ -1,5 +1,5 @@
-@if (loadingService.getLoadingValue) {
-  <div class="loader-wrapper">
-    <mat-spinner></mat-spinner>
+@if (loadingService.loading$ | async) {
+  <div class="loader-wrapper" role="status" aria-label="Loading">
+    <mat-spinner diameter="56"></mat-spinner>
   </div>
 }

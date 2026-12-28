@@ -1,329 +1,125 @@
-// Custom Theming for Angular Material
-// For more information: https://material.angular.io/guide/theming
 @use "@angular/material" as mat;
-@use "./assets/style/tools" as *;
-@use "./assets/style/ui";
-// Plus imports for other components in your app.
+@use "./assets/style/controls";
+@use "./assets/style/layout";
+@use "./assets/style/wip";
+// The palette of the app. Components use these variables, never plain colours.
+:root {
+  --bg: #162225;
+  --surface: #1f2f33;
+  --surface-2: #2a3d42;
+  --line: #3a5157;
+  --text: #eef3f3;
+  --muted: #a3b6b9;
+  --accent: #fdb75a;
+  --accent-ink: #2a1c05;
+  --danger: #ff7b72;
+  --ok: #5fd39a;
+  --radius: 10px;
+  --radius-s: 6px;
+  --shadow: 0 8px 28px rgb(0 0 0 / 35%);
+}
 
-// Include the common styles for Angular Material. We include this here so that you only
-// have to load a single css file for Angular Material in your app.
-// Be sure that you only ever include this mixin once!
-@include mat.elevation-classes();
-@include mat.app-background();
+html {
+  color-scheme: dark;
 
-// Define the palettes for your theme using the Material Design palettes available in palette.scss
-// (imported above). For each palette, you can optionally specify a default, lighter, and darker
-// hue. Available color palettes: https://material.io/design/color/
-$talentTrace-fe-primary: mat.m2-define-palette(mat.$m2-indigo-palette);
-$talentTrace-fe-accent: mat.m2-define-palette(
-  mat.$m2-pink-palette,
-  A200,
-  A100,
-  A400
-);
+  @include mat.theme(
+    (
+      color: (
+        primary: mat.$orange-palette,
+        theme-type: dark,
+      ),
+      typography: Roboto,
+      density: 0,
+    )
+  );
+  @include mat.theme-overrides(
+    (
+      primary: var(--accent),
+      on-primary: var(--accent-ink),
+      surface: var(--surface),
+      surface-container: var(--surface-2),
+      surface-container-high: var(--surface),
+      on-surface: var(--text),
+      on-surface-variant: var(--muted),
+      outline: var(--line),
+      outline-variant: var(--line),
+      error: var(--danger),
+      inverse-surface: var(--surface-2),
+      inverse-on-surface: var(--text),
+      inverse-primary: var(--accent),
+    )
+  );
+  @include mat.expansion-overrides(
+    (
+      container-background-color: var(--surface),
+    )
+  );
+}
 
-// The warn palette is optional (defaults to red).
-$talentTrace-fe-warn: mat.m2-define-palette(mat.$m2-red-palette);
-
-// Create the theme object. A theme consists of configurations for individual
-// theming systems such as "color" or "typography".
-$talentTrace-fe-theme: mat.m2-define-light-theme(
-  (
-    color: (
-      primary: $talentTrace-fe-primary,
-      accent: $talentTrace-fe-accent,
-      warn: $talentTrace-fe-warn,
-    ),
-  )
-);
-
-// Include theme styles for core and each component used in your app.
-// Alternatively, you can import and @include the theme mixins for each component
-// that you are using.
-@include mat.all-component-themes($talentTrace-fe-theme);
-
-// .mat-form-field-wrapper {
-//   padding: 0!important;
-// }
-
-// .mat-form-field-appearance-fill .mat-form-field-flex {
-//   border-radius: 0px!important;
-//   padding: 0!important;
-//   background-color: transparent;
-// }
-
-// .mat-form-field-infix {
-//   display: unset!important;
-//   position: relative!important;
-//   flex: unset!important;
-//   min-width: unset!important;
-//   width: 100%!important;
-// }
-
-// .mat-form-field-appearance-fill .mat-form-field-infix {
-//   padding: 0px !important;
-// }
-
-// input {
-//   padding: 0;
-//   margin: 0;
-//   background-color: transparent;
-//   background: transparent;
-// }
-
-/* You can add global styles to this file, and also import other style files */
-* {
-  padding: 0;
-  margin: 0;
+*,
+*::before,
+*::after {
   box-sizing: border-box;
-  font-family: "Gill Sans", "Gill Sans MT", Calibri, "Trebuchet MS", sans-serif;
 }
 
 body {
-  width: 100%;
-  height: 100%;
-  font-family:
-    "Gill Sans", "Gill Sans MT", Calibri, "Trebuchet MS", sans-serif !important;
+  min-height: 100vh;
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font:
+    400 16px/1.5 Roboto,
+    "Segoe UI",
+    sans-serif;
 }
 
-.mat-body p,
-.mat-body-1 p,
-.mat-typography p {
-  margin: 0px;
+h1,
+h2,
+h3,
+p {
+  margin: 0;
 }
 
-.mat-h1,
-.mat-headline,
-.mat-typography h1 {
-  margin: 0px;
+h1 {
+  font-size: 26px;
+  line-height: 1.25;
 }
 
-::-webkit-scrollbar {
-  width: 6px;
-  /* width of the entire scrollbar */
-}
-
-::-webkit-scrollbar-track {
-  background: #343f41;
-  /* color of the tracking area */
-}
-
-::-webkit-scrollbar-thumb {
-  background-color: #ac6c6c;
-  /* color of the scroll thumb */
-  border-radius: 20px;
-  /* roundness of the scroll thumb */
-  border: 3px solid transparent;
-  /* creates padding around scroll thumb */
-}
-
-.mat-custom-tooltip {
-  border-radius: 3px;
-  box-shadow: 0 0 16px 0 rgba(0, 0, 0, 0.27);
-  background-color: rgba(11, 15, 55, 0.9);
-  padding: 10px 15px !important;
-  // font-family: "atlas-aaa";
-  font-size: 14px;
-  line-height: 1.14;
-
-  color: #ffffff;
-  // margin: 0 0 15px 15px !important;
-}
-
-.mdc-dialog__surface {
-  overflow: hidden !important;
-  padding: 20px;
-}
-
-.component-background {
-  @include size(100%, 100vh);
-  @include flex-box(row, wrap, center, center);
-  background-color: $backgroundColor;
-  position: relative;
-  overflow: hidden;
-}
-
-.hide-password-button {
-  position: absolute;
-  right: 20px;
-  z-index: 3;
-}
-
-.login-block {
-  background-color: #302d2d;
-  border-radius: 25px;
-  z-index: 3;
-  @include size(500px, 720px);
-  @include flex-box(column, nowrap, center, center);
-  padding: 10px;
-}
-
-.w-100 {
-  width: 100%;
-}
-
-.w-60 {
-  width: 60% !important;
-}
-
-.colDir {
-  flex-direction: column;
-}
-
-.sidebar-menu {
-  @include size(300px, 100%);
+h2 {
+  font-size: 19px;
+  line-height: 1.35;
 }
 
 h3 {
-  margin: 0;
-  font-weight: bolder;
-  font-size: 20px;
+  font-size: 16px;
 }
 
-.page-content {
-  @include size(100%, calc(100% - 115px));
-  padding: 20px;
+button,
+input,
+select,
+textarea {
+  color: inherit;
+  font: inherit;
 }
 
-.scroll-block {
-  margin: 0 auto;
-  overflow-y: auto;
-  max-height: calc(100% - 375px);
-  transition: 150ms;
-  overflow-x: hidden;
-  width: 90%;
+a {
+  color: var(--accent);
 }
 
-.ui-default-table {
-  margin: 10px 0;
-  font-family: "atlas-aaa";
-  border-collapse: separate;
-  border-spacing: 0 10px;
-  td,
-  th {
-    font-size: 14px;
-    font-weight: 500;
-    padding: 10px 20px;
-
-    // &:first-child {
-    border-right: 3px solid #213134;
-    // }
-  }
-  thead {
-    th {
-      background: #738ff7;
-      color: #fff;
-    }
-  }
-  tbody {
-    td {
-      background: #f7f9ff;
-      transition: all 0.4s;
-      font-weight: bold;
-    }
-  }
-
-  &.table-sort {
-    th {
-      min-height: 24px;
-      cursor: pointer;
-
-      .icon-dropdown-caret {
-        font-size: 7px;
-        &.up {
-          transform: rotate(180deg);
-        }
-      }
-      .icon-dropdown-caret,
-      .material-icons {
-        &.active {
-          color: #000;
-        }
-      }
-    }
-  }
-  .wrap-icon {
-    display: inline-flex;
-    align-items: center;
-    min-height: 16px;
-    position: relative;
-    padding-right: 20px;
-
-    .sort {
-      position: absolute;
-      right: 0;
-    }
-  }
-  .icon-col {
-    width: 50px;
-  }
-
-  .default-link {
-    text-decoration: underline !important;
-
-    &:hover {
-      color: #738ff7 !important;
-    }
-  }
-
-  .material-icons:after {
-    content: attr(data-icon);
-  }
+img {
+  max-width: 100%;
 }
 
-.instruction {
-  @include size(48%, 100%);
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
 }
 
-// .orange {
-//   color: #fdb75a;
-// }
-
-// .gray {
-//   color: gray;
-// }
-
-// .white {
-//   color: gray;
-// }
-.card-add {
-  background-color: transparent;
-  @include size(30%, 350px);
-  margin-bottom: 10px;
-  border-radius: 5px;
-  transition: position 0.3s 1s ease-in-out;
-
-  margin-right: 20px;
-  box-shadow: 0 0 16px 0 rgba(0, 0, 0, 0.27);
-  cursor: pointer;
-  border: 7px dashed white;
-  transition: all ease-in-out 0.3s;
-  &:hover {
-    background-color: gray;
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
   }
-}
-
-.noItem {
-  @include size(100%, 40%);
-  padding: 170px 0;
-  mat-icon {
-    top: -30px;
-    right: 1.5%;
-    font-size: 47px;
-    @include size(50px, 50px);
-    color: #fdb75a;
-    transform: rotate(90deg);
-  }
-}
-
-.nowrap {
-  flex-wrap: nowrap;
-}
-
-.box-shadow {
-  box-shadow: 0 0 16px 0 rgba(0, 0, 0, 0.27);
-}
-
-.text-align-center {
-  text-align: center;
 }

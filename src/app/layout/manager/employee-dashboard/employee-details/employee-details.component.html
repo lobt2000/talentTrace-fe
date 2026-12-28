@@ -1,41 +1,28 @@
 <app-ui-page [defaultBreadcrumb]="defaultBreadcrumb">
-  <ng-container pageName>{{ title | translate }}</ng-container>
+  <ng-container pageName>{{ employee?.name }}</ng-container>
   <ng-container pageContent>
-    <div class="w-100 h-100">
-      @if (!isPerfomance) {
-        <mat-tab-group
-          [style.display]="isPerfomance ? 'none' : 'block'"
-          class="w-100 h-100"
-          [(selectedIndex)]="select"
-        >
-          <mat-tab label="General info">
-            @if (selectNotANull && select === 0) {
-              <app-general-info-profile
-                [hideActionButton]="!isAvailableUpdate"
-                [person]="employee"
-              ></app-general-info-profile>
-            }
-          </mat-tab>
-          <mat-tab label="Perfomance">
-            @if (selectNotANull && select === 1) {
-              <app-perfomance [id]="id"></app-perfomance>
-            }
-          </mat-tab>
-          <mat-tab label="Managers">
-            @if (selectNotANull && select === 2) {
-              <app-managers-team
-                [managers]="managers"
-                [emploee_details]="employee"
-                [manager_team]="employee?.managers_team"
-              ></app-managers-team>
-            }
-          </mat-tab>
-        </mat-tab-group>
-      } @else {
-        @if (isPerfomance) {
-          <router-outlet></router-outlet>
-        }
-      }
-    </div>
+    <router-outlet></router-outlet>
+    @if (!isPerfomance && employee) {
+      <mat-tab-group [(selectedIndex)]="select">
+        <mat-tab label="General info">
+          <app-general-info-profile
+            [person]="employee"
+          ></app-general-info-profile>
+        </mat-tab>
+        <mat-tab label="Performance">
+          <ng-template matTabContent>
+            <app-perfomance [id]="id"></app-perfomance>
+          </ng-template>
+        </mat-tab>
+        <mat-tab label="Managers">
+          <app-managers-team
+            [isAvailableUpdate]="isAvailableUpdate"
+            [managers]="managers"
+            [emploee_details]="employee"
+            [manager_team]="employee.managers_team"
+          ></app-managers-team>
+        </mat-tab>
+      </mat-tab-group>
+    }
   </ng-container>
 </app-ui-page>

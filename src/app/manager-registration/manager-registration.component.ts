@@ -1,92 +1,58 @@
-import { Component, OnInit } from '@angular/core';
+import { TranslatePipe } from '@ngx-translate/core';
+import { Component } from '@angular/core';
 import {
-  AbstractControl,
   FormBuilder,
-  FormGroup,
-  FormsModule,
+  FormControl,
   ReactiveFormsModule,
-  ValidationErrors,
-  ValidatorFn,
   Validators,
 } from '@angular/forms';
-import { MatIconModule } from '@angular/material/icon';
-import { Location } from '@angular/common';
+import { ActivatedRoute, RouterModule } from '@angular/router';
 import { AuthService } from '../service/auth.service';
-import { LoadingService } from '../service/loading.service';
-import { tap } from 'rxjs';
-import { ActivatedRoute } from '@angular/router';
+import { PasswordFieldComponent } from '../shared/components/password-field/password-field.component';
+import { passwordPattern, passwordsMatch } from '../shared/utils/password';
 
+/** Opened from the invite link: lets a manager choose a password. */
 @Component({
   selector: 'app-manager-registration',
   templateUrl: './manager-registration.component.html',
-  styleUrls: ['./manager-registration.component.scss'],
-  imports: [FormsModule, ReactiveFormsModule, MatIconModule],
+  imports: [
+    TranslatePipe,
+    ReactiveFormsModule,
+    RouterModule,
+    PasswordFieldComponent,
+  ],
 })
-export class ManagerRegistrationComponent implements OnInit {
-  formUpdatePass: FormGroup;
-  hidePass: boolean = true;
-  hideConfirmPass: boolean = true;
-  managerId: string;
+export class ManagerRegistrationComponent {
+  form = this.fb.group(
+    {
+      password: ['', [Validators.required, passwordPattern]],
+      confirmPassword: ['', [Validators.required]],
+    },
+    { validators: passwordsMatch },
+  );
+  private invite = {
+    id: this.route.snapshot.queryParamMap.get('id'),
+    token: this.route.snapshot.queryParamMap.get('token'),
+  };
 
   constructor(
     private fb: FormBuilder,
-    private location: Location,
     private authService: AuthService,
-    private loadingService: LoadingService,
-    private activeRoute: ActivatedRoute,
+    private route: ActivatedRoute,
   ) {}
 
-  ngOnInit(): void {
-    this.managerId = this.activeRoute.snapshot.queryParams['id'];
-
-    this.buildForm();
+  get hasInvite(): boolean {
+    return !!this.invite.id && !!this.invite.token;
   }
 
-  buildForm() {
-    this.formUpdatePass = this.fb.group({
-      confirmPassword: this.fb.control('adasA231@dasdas', [
-        Validators.required,
-        this.confirmPassValidator(),
-        Validators.pattern(
-          '^(?=.*[a-z])(?=.*[A-Z])(?=.*\\d)(?=.*[#$@!%&|?\\/<>~""\'\';:*?])[A-Za-z\\d#$@!%&|?\\/<>~""\'\';:*?]{8,30}$',
-        ),
-      ]),
-
-      password: this.fb.control('adasA231@dasdas', [
-        Validators.required,
-        Validators.pattern(
-          '^(?=.*[a-z])(?=.*[A-Z])(?=.*\\d)(?=.*[#$@!%&|?\\/<>~""\'\';:*?])[A-Za-z\\d#$@!%&|?\\/<>~""\'\';:*?]{8,30}$',
-        ),
-      ]),
-    });
-  }
-
-  confirmPassValidator(): ValidatorFn {
-    return (control: AbstractControl): ValidationErrors | null =>
-      this.formUpdatePass?.value?.password !== control.value
-        ? { notmatch: 'This value should be the same as password' }
-        : null;
+  getControl(name: string) {
+    return this.form.get(name) as FormControl;
   }
 
   onSubmit() {
-    if (!this.formUpdatePass.valid) return;
-    this.loadingService.setLoading(true);
-    const body = {
-      ...this.formUpdatePass.getRawValue(),
-      id: this.managerId,
-    };
+    if (this.form.invalid) return;
     this.authService
-      .updateManagerPass(body)
-      .pipe(
-        tap((res) => {
-          this.authService.setValueToLocalBase(res.data);
-          this.loadingService.setLoading(false);
-        }),
-      )
+      .updateManagerPass({ ...this.form.getRawValue(), ...this.invite })
       .subscribe();
-  }
-
-  goBack() {
-    this.location.back();
   }
 }

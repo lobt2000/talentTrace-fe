@@ -1,82 +1,59 @@
-<!-- <div class="lt-content" scrollPagination (scrolledDown)="onScroll()"> -->
-<div class="lt-content w-100">
-  <div class="scroll-block" id="scroll-block">
-    <table class="ui-default-table table-sort w-100">
-      <thead>
-        <tr>
-          @for (column of columns; track column; let i = $index) {
-            <th (click)="toggleSort(column, i)" [class.col-arrow]="i == 0">
-              @if (column.label) {
-                <div
-                  class="wrap-icon d-flex justify-content-between align-items-center"
+<div class="scroll">
+  <table>
+    <thead>
+      <tr>
+        @for (column of columns; track column.field) {
+          <th scope="col" [attr.aria-sort]="getSortState(column)">
+            @if (column.hiddenSort) {
+              {{ column.label | translate }}
+            } @else {
+              <button type="button" (click)="onSort(column)">
+                {{ column.label | translate }}
+                <mat-icon aria-hidden="true">{{
+                  getSortState(column) === "ascending"
+                    ? "arrow_upward"
+                    : getSortState(column) === "descending"
+                      ? "arrow_downward"
+                      : "unfold_more"
+                }}</mat-icon>
+              </button>
+            }
+          </th>
+        }
+      </tr>
+    </thead>
+    <tbody>
+      @for (row of sortedRows; track $index) {
+        <tr (click)="goToItem.emit(row)">
+          @for (column of columns; track column.field) {
+            <td>
+              @if (column.field === "permission") {
+                <button
+                  type="button"
+                  class="btn"
+                  (click)="$event.stopPropagation(); goToPermissions.emit(row)"
                 >
-                  {{ column.label | translate }}
-                  @if (!column.hiddenSort) {
-                    <i
-                      class="icon-arrow-thin sort {{ getArrowClass(i) }}"
-                      [class.active]="i == this.activeIndex"
-                    >
-                    </i>
-                  }
-                </div>
+                  {{ "permission" | translate }}
+                </button>
+              } @else if (isDate(column.field)) {
+                {{ row[column.field] | date: "dd.MM.yyyy" }}
+              } @else if ($first) {
+                <button type="button" class="link">
+                  {{ row[column.field] }}
+                </button>
+              } @else {
+                {{ row[column.field] }}
               }
-            </th>
+            </td>
           }
         </tr>
-      </thead>
-      <tbody>
-        @for (row of rows; track row) {
-          <tr (click)="onGoToItem(row)">
-            @for (colField of columns; track colField) {
-              @switch (colField.field) {
-                @case ("name") {
-                  <td>
-                    {{ row.name }}
-                  </td>
-                }
-                @case ("startDate") {
-                  <td>
-                    {{ row.startDate | date: "dd.MM.yyyy" }}
-                  </td>
-                }
-                @case ("createDate") {
-                  <td>
-                    {{ row.createDate | date: "dd.MM.yyyy" }}
-                  </td>
-                }
-                @case ("permission") {
-                  <td>
-                    <button
-                      class="btn btn-secondary"
-                      (click)="onGoToPermissions(row)"
-                    >
-                      {{ "permission" | translate }}
-                    </button>
-                  </td>
-                }
-                @case ("delete") {
-                  <td>
-                    <div
-                      class="item-icon icon-delete"
-                      (click)="deleteMission(row)"
-                    ></div>
-                  </td>
-                }
-                @default {
-                  <td>
-                    {{ row[colField.field] }}
-                  </td>
-                }
-              }
-            }
-          </tr>
-        }
-      </tbody>
-      @if (isLoading) {
-        <div class="loader-wrapper">
-          <mat-spinner></mat-spinner>
-        </div>
+      } @empty {
+        <tr>
+          <td class="empty" [attr.colspan]="columns.length">
+            {{ "Nothing here yet" | translate }}
+          </td>
+        </tr>
       }
-    </table>
-  </div>
+    </tbody>
+  </table>
 </div>

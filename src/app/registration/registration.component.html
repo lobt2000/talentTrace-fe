@@ -1,12 +1,13 @@
-<main class="component-background">
-  <section class="login-block">
-    <h2>SIGN UP</h2>
+<main class="auth-page">
+  <section class="auth-card">
+    <a class="brand" routerLink="/home">
+      <img src="assets/img/logo2.0.png" alt="" />TalentTrace
+    </a>
+    <h1>{{ "Create an account" | translate }}</h1>
     <app-tab-container
-      class="tab-container"
-      [typeOfAction]="'registration'"
+      typeOfAction="registration"
       (formCompanyValue)="registrationCompany($event)"
       (formUserValue)="registrationManager($event)"
-    >
-    </app-tab-container>
+    ></app-tab-container>
   </section>
 </main>

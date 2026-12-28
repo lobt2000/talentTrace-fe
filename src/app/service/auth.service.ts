@@ -1,9 +1,11 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { Router } from '@angular/router';
-import { CookieService } from 'ngx-cookie-service';
-import { Observable, switchMap } from 'rxjs';
+import { Observable, switchMap, tap } from 'rxjs';
 import { CommonUrls } from '../shared/constansts/common/common.constants';
+import { UserType } from '../shared/constansts/user-type.model';
+import { IRequest } from '../shared/interfaces/common/common.interface';
+import { IToken, SessionService } from './session.service';
 
 @Injectable({
   providedIn: 'root',
@@ -12,81 +14,56 @@ export class AuthService {
   constructor(
     private http: HttpClient,
     private router: Router,
-    private cookieService: CookieService,
+    private session: SessionService,
   ) {}
 
-  getToken(userData) {
-    this.http
-      .post('/api/getToken', {
-        username: userData.email,
-        password: userData.password,
-        ...(userData.companyEmail && { companyEmail: userData.companyEmail }),
-      })
-      .subscribe((res) => {
-        if (res && res['access_token']) {
-          localStorage.setItem('userAuth', JSON.stringify(res));
-          this.cookieService.set('userAuth', JSON.stringify(res));
-        }
-      });
-  }
-
-  validateLogin(user: any): Observable<any> {
-    return this.http.post('/api/v1/login', {
-      email: user.email,
-      password: user.password,
-    });
-  }
-
   logout() {
-    localStorage.clear();
-    this.cookieService.deleteAll('/', 'localhost');
+    this.session.clear();
     this.router.navigate(['home']);
   }
 
-  signUpCompany(body): Observable<any> {
-    return this.http
-      .post('/api/v1/signUpCompany', body)
-      .pipe(switchMap((res) => this.setTokenValue(res)));
+  signUpCompany(body): Observable<IRequest> {
+    return this.startSession(
+      this.http.post<IToken>('/api/v1/signUpCompany', body),
+    );
   }
 
-  signUpManager(body): Observable<any> {
-    return this.http.post('/api/v1/signUpManager', body);
+  /** The company has to accept the manager first, so this doesn't sign in. */
+  signUpManager(body): Observable<IRequest> {
+    return this.http.post<IRequest>('/api/v1/signUpManager', body);
   }
 
-  loginByCompany(body): Observable<any> {
-    return this.http
-      .post('/api/v1/loginByCompany', body)
-      .pipe(switchMap((res) => this.setTokenValue(res)));
+  loginByCompany(body): Observable<IRequest> {
+    return this.startSession(
+      this.http.post<IToken>('/api/v1/loginByCompany', body),
+    );
   }
 
-  loginUser(body): Observable<any> {
-    return this.http
-      .post('/api/v1/loginByUser', body)
-      .pipe(switchMap((res) => this.setTokenValue(res)));
+  loginUser(body): Observable<IRequest> {
+    return this.startSession(
+      this.http.post<IToken>('/api/v1/loginByUser', body),
+    );
   }
 
-  getinitUser(): Observable<any> {
-    return this.http.get('/api/v1/users');
+  /** Redeems the one-time invite link a company sends to its manager. */
+  updateManagerPass(body): Observable<IRequest> {
+    return this.startSession(
+      this.http.patch<IToken>('/api/v1/updateManagerPassword', body),
+    );
   }
 
-  setValueToLocalBase(user) {
-    localStorage.setItem('userType', user.role);
-    localStorage.setItem('userData', JSON.stringify(user));
-    this.router.navigate([CommonUrls.Manager]);
-  }
-
-  setTokenValue(token): Observable<any> {
-    if (token && token['access_token']) {
-      delete token['status'];
-      localStorage.setItem('userAuth', JSON.stringify(token));
-      this.cookieService.set('userAuth', JSON.stringify(token));
-      return this.getinitUser();
-    }
-  }
-
-  updateManagerPass(body): Observable<any> {
-    return this.http
-      .patch('/api/v1/updateManagerPassword', body)
-      .pipe(switchMap((res) => this.setTokenValue(res)));
+  private startSession(request: Observable<IToken>): Observable<IRequest> {
+    return request.pipe(
+      tap((token) => this.session.setToken(token)),
+      switchMap(() => this.http.get<IRequest>('/api/v1/users')),
+      tap(({ data }) => {
+        this.session.setUser(data);
+        this.router.navigate([
+          data.role === UserType.Company
+            ? CommonUrls.Company
+            : CommonUrls.Manager,
+        ]);
+      }),
+    );
   }
 }

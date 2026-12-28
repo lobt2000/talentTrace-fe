@@ -1,97 +1,79 @@
-@use "tools" as *;
+header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 12px;
 
-.collapse-container {
-  @include size(100%, 100%);
-  background-color: #e7e7e7;
-  border-radius: 5px;
-  padding-bottom: 20px;
-  box-shadow: 0 0 16px 0 rgba(0, 0, 0, 0.27);
+  h2 {
+    margin-right: auto;
+  }
+}
 
-  .header {
-    @include size(100%, 70px);
-    border-bottom: 1px solid;
-    padding: 20px;
-    box-shadow: 0 0 16px 0 rgba(0, 0, 0, 0.27);
+.count {
+  min-width: 26px;
+  padding: 2px 8px;
+  border-radius: 13px;
+  background: var(--surface-2);
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
 
-    .title {
-      font-size: 18px;
-      font-weight: bold;
-    }
-    .count {
-      background-color: #fdb75a;
-      @include size(25px, 25px);
-      border-radius: 100%;
-      text-align: center;
-      line-height: 25px;
-      color: white;
-    }
+ul {
+  display: grid;
+  gap: 4px;
+  max-height: 60vh;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+}
+
+.item {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  padding: 10px;
+  border: 0;
+  border-radius: var(--radius-s);
+  background: none;
+  text-align: left;
+  cursor: pointer;
+
+  &:hover {
+    background: var(--surface-2);
   }
 
-  .items-list {
-    padding: 20px;
-    @include size(100%, calc(100% - 70px));
-    overflow-y: auto;
-
-    &:has(.noItems) {
-      @include flex-box(row, nowrap, center, center);
-    }
-
-    .item {
-      @include size(100%, initial);
-      min-height: 95px;
-      background-color: white;
-      border: 1px solid gray;
-      border-radius: 5px;
-      cursor: pointer;
-      transition: all 0.3s ease-in-out;
-      padding: 10px 25px;
-      margin-bottom: 10px;
-
-      &:hover {
-        color: white !important;
-        background-color: #17a2b8 !important;
-        .text-info {
-          color: white !important;
-        }
-      }
-
-      .item-icon {
-        @include size(50px, 50px);
-        border-radius: 30px;
-        outline: 3px solid #17a2b8 !important;
-        object-fit: cover;
-      }
-
-      .text-info {
-        padding-left: 10px;
-        @include size(auto, 100%);
-        .item-name {
-          font-size: 18px;
-          font-weight: bold;
-        }
-
-        .items-icons {
-          padding: 0px 10px;
-          .item-icon {
-            @include size(25px, 25px);
-            border-radius: 25px;
-            border: 1px solid;
-            margin-left: -10px;
-            outline: unset !important;
-          }
-        }
-      }
-
-      .options {
-        @include size(30px, 100%);
-        min-height: 95px;
-        .active {
-          @include size(15px, 15px);
-          border-radius: 15px;
-          background-color: greenyellow;
-          margin: 20px auto;
-        }
-      }
-    }
+  > img {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    object-fit: cover;
   }
+}
+
+.item-text {
+  flex: 1;
+  min-width: 0;
+
+  strong,
+  span {
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  span {
+    color: var(--muted);
+    font-size: 14px;
+  }
+}
+
+.faces img {
+  width: 26px;
+  height: 26px;
+  margin-left: -8px;
+  border: 2px solid var(--surface);
+  border-radius: 50%;
+  object-fit: cover;
 }

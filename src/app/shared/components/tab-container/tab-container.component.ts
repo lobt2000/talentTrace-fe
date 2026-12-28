@@ -1,30 +1,25 @@
-import { CommonModule } from '@angular/common';
-import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
+import { TranslatePipe } from '@ngx-translate/core';
+import { Component, EventEmitter, Input, Output } from '@angular/core';
+import { MatTabsModule } from '@angular/material/tabs';
 import { SignUpComponent } from '../signUp/signUp.component';
 import { SignInComponent } from '../signIn/signIn.component';
 
 @Component({
   selector: 'app-tab-container',
   templateUrl: './tab-container.component.html',
-  styleUrls: ['./tab-container.component.scss'],
-  imports: [CommonModule, SignUpComponent, SignInComponent],
+  imports: [TranslatePipe, MatTabsModule, SignUpComponent, SignInComponent],
 })
-export class TabContainerComponent implements OnInit {
-  activeTab: string = 'user';
+export class TabContainerComponent {
+  readonly tabs = [
+    { type: 'user', label: 'Manager' },
+    { type: 'company', label: 'Company' },
+  ];
   @Input() typeOfAction: string = 'login';
   @Output() formUserValue: EventEmitter<any> = new EventEmitter();
   @Output() formCompanyValue: EventEmitter<any> = new EventEmitter();
-  constructor() {}
-
-  ngOnInit() {}
-
-  changeTab(type: string) {
-    this.activeTab = type;
-  }
 
   onGetFormValue(event) {
-    'companyEmail' in event
-      ? this.formUserValue.emit(event)
-      : this.formCompanyValue.emit(event);
+    if ('companyEmail' in event) this.formUserValue.emit(event);
+    else this.formCompanyValue.emit(event);
   }
 }

@@ -3,7 +3,7 @@ import { BaseModalComponent } from '../base-modal.component';
 import { TranslateService } from '@ngx-translate/core';
 import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
-import { debounceTime, map, merge } from 'rxjs';
+import { debounceTime, merge } from 'rxjs';
 import { permissionsObjects } from 'src/app/shared/constansts/permissions';
 
 @Component({
@@ -190,7 +190,7 @@ export class PermissionsModalComponent
 
     merge(
       ...this.vacanciesFromSubPermissionArray['controls'].map(
-        (control, index) => control.get('checked').valueChanges,
+        (control) => control.get('checked').valueChanges,
       ),
     )
       .pipe(debounceTime(100))
@@ -226,7 +226,7 @@ export class PermissionsModalComponent
 
     merge(
       ...this.membersFromSubPermissionArray['controls'].map(
-        (control, index) => control.get('checked').valueChanges,
+        (control) => control.get('checked').valueChanges,
       ),
     )
       .pipe(debounceTime(100))
@@ -308,7 +308,7 @@ export class PermissionsModalComponent
 
   changeSelectValue(type: string, value) {
     this.getSubpermissionArray(type)
-      ['controls'].filter(
+      .controls.filter(
         (control) =>
           control.get('selectValue') && control.get('selectValue').value,
       )
@@ -318,28 +318,26 @@ export class PermissionsModalComponent
   }
 
   setAll(completed: boolean, type) {
-    this.permissionForm
-      .get(type)
-      ['controls'].subpermission.controls.forEach((element) => {
-        element.controls.checked.patchValue(completed);
-        if (completed && element.get('selectValue')) {
-          const elementValue = element.value;
-          element
-            .get('selectValue')
-            .patchValue(
-              elementValue.type == 'select'
-                ? elementValue.options[0].name
-                : [elementValue.options[0].name],
-            );
-        }
-      });
+    this.getSubpermissionArray(type).controls.forEach((element) => {
+      element.controls.checked.patchValue(completed);
+      if (completed && element.get('selectValue')) {
+        const elementValue = element.value;
+        element
+          .get('selectValue')
+          .patchValue(
+            elementValue.type == 'select'
+              ? elementValue.options[0].name
+              : [elementValue.options[0].name],
+          );
+      }
+    });
     if (!completed) {
       this.changeSelectValue(type, { selectValue: null });
     }
   }
 
   toggleBlockPermission(type: string, event?) {
-    if (event && event.target.className.includes('mat-checkbox')) return;
+    if (event?.target.closest('mat-checkbox')) return;
     this.isOpen[type] = !this.isOpen[type];
   }
 
@@ -351,7 +349,7 @@ export class PermissionsModalComponent
     let selectedValue = [];
     if (typeof res == 'object') {
       this.getSubpermissionArray(type)
-        ['controls'].filter(
+        .controls.filter(
           (control) =>
             control.get('selectValue') &&
             control.get('selectValue').value &&

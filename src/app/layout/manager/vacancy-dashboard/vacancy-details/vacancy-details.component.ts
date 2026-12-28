@@ -1,255 +1,137 @@
-import { outputToObservable } from '@angular/core/rxjs-interop';
-import {
-  Component,
-  OnInit,
-  Input,
-  ViewChild,
-  AfterViewInit,
-  OnDestroy,
-} from '@angular/core';
+import { Component, Input, OnChanges, OnInit } from '@angular/core';
 import { UntypedFormGroup } from '@angular/forms';
-import { MatDialog } from '@angular/material/dialog';
-import { MatStepper } from '@angular/material/stepper';
+import { concatMap, map, of, switchMap } from 'rxjs';
 import { BreadcrumbsService } from 'src/app/service/breadcrumbs.service';
-import { ConfirmationModalComponent } from 'src/app/shared/components/modals/confirmation-modal/confirmation-modal.component';
-import { GoogleMapsModalComponent } from 'src/app/shared/components/modals/google-maps-modal/google-maps-modal.component';
+import { DialogService } from 'src/app/service/dialog.service';
+import { SessionService } from 'src/app/service/session.service';
 import { PageActions } from 'src/app/shared/constansts/page-actions.model';
 import { IBreadcrumb } from 'src/app/shared/interfaces/ui-breadcrumbs.interface';
-import { VacancyDashboardService } from '../services/vacancy-dashboard.service';
-import { IRequest } from 'src/app/shared/interfaces/common/common.interface';
-import { LoadingService } from 'src/app/service/loading.service';
-import { Subject, filter, of, switchMap, takeUntil } from 'rxjs';
 import { CandidatesService } from '../../candidates/services/candidates.service';
+import { VacancyDashboardService } from '../services/vacancy-dashboard.service';
+
+const DETAILS_TAB = 1;
 
 @Component({
   selector: 'app-vacancy-details',
   templateUrl: './vacancy-details.component.html',
-  styleUrls: ['./vacancy-details.component.scss'],
   standalone: false,
 })
-export class VacancyDetailsComponent
-  implements OnInit, AfterViewInit, OnDestroy
-{
+export class VacancyDetailsComponent implements OnInit, OnChanges {
+  /** From the URL; it changes from 'Creation' to the real id after saving. */
   @Input() id = '';
-  @ViewChild('stepper') stepper: MatStepper;
-  defaultBreadcrumb: IBreadcrumb = {
+  readonly defaultBreadcrumb: IBreadcrumb = {
     label: 'Dashboard',
     value: 'dashboard',
     link: '/manager/vacancy-dashboard',
   };
-  select: number = null;
-
+  select: number = DETAILS_TAB;
   managers: Array<any> = [];
-
   vacancy_form: UntypedFormGroup;
-  vacancy_details = {};
-
-  destroy$ = new Subject();
+  vacancy_details: any = null;
 
   constructor(
     private breadcrumbsService: BreadcrumbsService,
-    private dialog: MatDialog,
+    private dialogs: DialogService,
     private vacancyService: VacancyDashboardService,
     private candidateService: CandidatesService,
-    private loadingService: LoadingService,
+    private session: SessionService,
   ) {}
 
   ngOnInit(): void {
-    this.initPage();
-  }
-
-  initPage(id?: string) {
-    if (id) this.id = id;
-    this.setActiveBreadCrumbs(this.id);
-    if (!this.isCreation) this.getVacancyDetails();
-    else {
-      const user = JSON.parse(localStorage.getItem('userData'));
-      this.vacancy_details['managers'] = [user];
-    }
-
-    this.getAllManagers();
-  }
-
-  setActiveBreadCrumbs(name) {
-    this.breadcrumbsService.removeActiveBreadcrumb();
-    this.breadcrumbsService.addBreadcrumbs({
-      label: name,
-      value: this.id,
-      link: `/manager/vacancy-dashboard/${this.id}`,
-    });
-  }
-
-  getVacancyDetails() {
-    this.vacancyService
-      .onGetVacancyDetails(this.id)
-      .pipe(takeUntil(this.destroy$))
-      .subscribe((res: IRequest) => {
-        this.vacancy_details = res.data;
-        this.setActiveBreadCrumbs(this.vacancy_details['name']);
-      });
-  }
-
-  getAllManagers() {
-    this.loadingService.setLoading(true);
     this.vacancyService
       .onGetAllManagers()
-      .pipe(takeUntil(this.destroy$))
-      .subscribe((res: IRequest) => {
-        this.managers = res.data;
-        this.loadingService.setLoading(false);
-      });
+      .subscribe((res) => (this.managers = res.data));
   }
 
-  ngAfterViewInit(): void {
-    outputToObservable(this.stepper.selectedIndexChange)
-      .pipe(takeUntil(this.destroy$))
-      .subscribe((el) => {
-        this.select = el;
-      });
-    this.stepper.selectedIndex = 1;
-  }
-
-  onGoToItem(item) {
-    this.breadcrumbsService.addBreadcrumbs({
-      label: item.name,
-      value: item,
-      link: `/manager/vacancy-dashboard/${this.id}/${item.name}`,
-    });
-    this.navigateToItem(item.name);
-  }
-
-  onChangeFormValue(val) {
-    this.vacancy_form = val;
+  ngOnChanges(): void {
+    if (this.isCreation) {
+      this.setDetails({ managers: [this.session.user], candidates: [] });
+      return;
+    }
+    this.vacancyService
+      .onGetVacancyDetails(this.id)
+      .subscribe((res) => this.setDetails(res.data));
   }
 
   onSave() {
-    if (
-      !this.vacancy_form?.valid ||
-      !this.vacancy_details['managers']?.length
-    ) {
-      this.openErrorModal(
-        'Vacancy form is invalid OR you don`t add any manager to hiring team',
-      );
+    this.vacancy_form.markAllAsTouched();
+    if (this.vacancy_form.invalid) {
+      this.select = DETAILS_TAB;
+      this.dialogs.message('Please fill in all the job details.');
       return;
     }
-    const body = {
-      ...this.vacancy_form.getRawValue(),
-      managers: this.vacancy_details['managers']?.map((el) => el.id),
-    };
+    if (!this.vacancy_details.managers.length) {
+      this.dialogs.message('Add at least one manager to the hiring team.');
+      return;
+    }
 
-    this.loadingService.setLoading(true);
+    const { managers, candidates } = this.vacancy_details;
     this.vacancyService
-      .onCreateVacancy(body)
+      .onCreateVacancy({
+        ...this.vacancy_form.getRawValue(),
+        managers: managers.map((el) => el.id),
+      })
       .pipe(
-        takeUntil(this.destroy$),
-        switchMap((res) => {
-          if (this.vacancy_details['candidates']?.length) {
-            this.candidateService
-              .updateAllCandidates(res.data.id, {
-                candidates: this.vacancy_details['candidates'],
+        concatMap(({ data }) =>
+          (candidates.length
+            ? this.candidateService.updateAllCandidates(data.id, {
+                candidates: candidates.map((el) => el.id),
               })
-              .subscribe();
-          }
-          return of(res);
-        }),
+            : of(null)
+          ).pipe(map(() => data.id)),
+        ),
       )
-      .subscribe((res) => {
-        this.navigateToItem(res.data.id);
-        this.loadingService.setLoading(false);
-        this.initPage(res.data.id);
-      });
+      .subscribe((id) => this.vacancyService.navigateToItem(id));
   }
 
-  onEditForm(form) {
-    if (!form?.valid) {
-      this.openErrorModal('Vacancy form is invalid ');
+  onEditForm(changes) {
+    this.vacancyService
+      .onUpdateVacancy(this.id, changes)
+      .subscribe(() =>
+        this.setDetails({ ...this.vacancy_details, ...changes }),
+      );
+  }
+
+  onChangeTeam(managers: any[]) {
+    if (!managers.length) {
+      this.dialogs.message('A vacancy needs at least one manager.');
       return;
     }
-
-    this.loadingService.setLoading(true);
+    if (this.isCreation) {
+      this.vacancy_details.managers = managers;
+      return;
+    }
     this.vacancyService
-      .onUpdateVacancy(this.id, {
-        ...this.vacancy_details,
-        ...form.getRawValue(),
-      })
-      .pipe(takeUntil(this.destroy$))
-      .subscribe(() => {
-        this.loadingService.setLoading(false);
-        form.disable();
-      });
+      .onUpdateVacancy(this.id, { managers: managers.map((el) => el.id) })
+      .subscribe(() => (this.vacancy_details.managers = managers));
   }
 
   onDelete() {
-    this.dialog.closeAll();
-    this.dialog
-      .open(ConfirmationModalComponent, {
-        width: '40vw',
-        height: '300px',
-        position: {
-          left: 'calc(50% - 15vw)',
-        },
-        panelClass: 'confirmation-modal',
-        data: {
-          text: 'Are you sure you want to delete this vacancy?',
-          title: 'Confirmation',
-        },
-      })
-      .afterClosed()
-      .pipe(
-        filter((res) => !!res),
-        switchMap((el) => {
-          this.loadingService.setLoading(true);
-          return this.vacancyService.onDeleteVacancy(
-            this.vacancy_details['id'],
-          );
-        }),
-      )
-      .subscribe((res) => {
-        this.loadingService.setLoading(false);
-        this.navigateToItem();
-      });
-  }
-
-  navigateToItem(route?) {
-    this.vacancyService.navigateToItem(route);
-  }
-
-  openErrorModal(message) {
-    this.dialog.closeAll();
-    this.dialog
-      .open(ConfirmationModalComponent, {
-        width: '40vw',
-        height: '300px',
-        position: {
-          left: 'calc(50% - 15vw)',
-        },
-        panelClass: 'confirmation-modal',
-        data: {
-          text: message,
-          title: 'Error',
-          withoutButtonCancel: true,
-        },
-      })
-      .afterClosed()
-      .subscribe();
+    this.dialogs
+      .confirm('Delete this vacancy? Its candidates stay in your list.')
+      .pipe(switchMap(() => this.vacancyService.onDeleteVacancy(this.id)))
+      .subscribe(() => this.vacancyService.navigateToItem());
   }
 
   get title(): string {
-    return this.id == PageActions.CREATION
-      ? this.id
-      : this.vacancy_details['name'];
-  }
-
-  get selectNotANull() {
-    return typeof this.select !== 'undefined';
+    return this.isCreation
+      ? 'New vacancy'
+      : (this.vacancy_details?.name ?? 'Vacancy');
   }
 
   get isCreation(): boolean {
-    return this.id == PageActions.CREATION;
+    return this.id === PageActions.CREATION;
   }
 
-  ngOnDestroy(): void {
-    this.destroy$.next(true);
-    this.destroy$.unsubscribe();
+  /** The API refuses changes from managers outside the hiring team. */
+  get canEdit(): boolean {
+    return !!this.vacancy_details?.managers?.some(
+      ({ id }) => id === this.session.user?.id,
+    );
+  }
+
+  private setDetails(details) {
+    this.vacancy_details = details;
+    this.breadcrumbsService.setTrail({ label: this.title, value: this.id });
   }
 }

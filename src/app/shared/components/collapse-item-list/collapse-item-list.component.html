@@ -1,111 +1,45 @@
-<div class="w-100 collapse-container">
-  <div class="header d-flex align-items-center justify-content-between">
-    <div class="title">{{ title | translate }}</div>
-    <div class="d-flex align-items-center">
-      <div class="count">{{ itemsList.length }}</div>
-      @if (moreOptions && moreOptions.length) {
-        <app-more-options
-          [optionsList]="moreOptions"
-          (onTriggerAction)="onTriggerOption($event)"
-        ></app-more-options>
-      }
-    </div>
-  </div>
-  <div class="items-list position-relative">
-    @if (itemsList.length) {
-      @for (item of itemsList; track item) {
-        <div
-          class="item d-flex align-items-center justify-content-between"
-          (click)="onGoToItem(item)"
-        >
-          @if (showContent(item, "icon")) {
-            <img
-              [src]="
-                item.icon.hasOwnProperty('data') ? item.icon.data : item.icon
-              "
-              class="item-icon"
-              alt=""
-            />
-          }
-          @if (showContent(item, "bgIcon")) {
-            <img
-              [src]="
-                item.bgIcon.hasOwnProperty('data')
-                  ? item.bgIcon.data
-                  : item.bgIcon
-              "
-              class="item-icon"
-              alt=""
-            />
-          }
-          <div class="text-info d-flex justify-content-center colDir">
-            @if (showContent(item, "name")) {
-              <div class="item-name">
-                {{ item.name }}
-              </div>
-            } @else {
-              @if (showContent(item, "name")) {
-                <div class="item-name">
-                  {{ item.name }}
-                </div>
-              } @else {
-                <ng-template [ngTemplateOutlet]="nameConnect"></ng-template>
+<section class="panel">
+  <header>
+    <h2>{{ title | translate }}</h2>
+    <span class="count">{{ itemsList?.length ?? 0 }}</span>
+    @if (moreOptions.length) {
+      <app-more-options
+        [optionsList]="moreOptions"
+        (triggerAction)="triggerOption.emit($event)"
+      ></app-more-options>
+    }
+  </header>
+  @if (itemsList?.length) {
+    <ul>
+      @for (item of itemsList; track item.id) {
+        <li>
+          <button type="button" class="item" (click)="goToItem.emit(item)">
+            <img [src]="item.icon ?? item.bgIcon | imageSrc" alt="" />
+            <span class="item-text">
+              <strong>{{ item.name }}</strong>
+              @if (getDetails(item); as details) {
+                <span>{{ details }}</span>
               }
-            }
-            <ng-template #nameConnect>
-              @if (showContent(item, "name")) {
-                <div class="item-name">
-                  {{ item.name }}
-                </div>
-              } @else {
-                @if (showContent(item, "name")) {
-                  <div class="item-name">
-                    {{ item.name }}
-                  </div>
-                } @else {
-                  <ng-template [ngTemplateOutlet]="nameConnect"></ng-template>
+            </span>
+            @if (item.candidates?.length) {
+              <span class="faces">
+                @for (candidate of item.candidates.slice(0, 4); track $index) {
+                  <img [src]="candidate?.icon | imageSrc" alt="" />
                 }
-              }
-            </ng-template>
-            <div>
-              @if (showContent(item, "employmentType")) {
-                <span>{{ item.employmentType.name }} </span>
-              }
-              @if (showContent(item, "city")) {
-                <span>{{ item.city }}</span>
-              }
-            </div>
-            @if (showContent(item, "candidates")) {
-              <div class="items-icons d-flex">
-                @for (candidate of item.candidates; track candidate) {
-                  <img class="item-icon" [src]="candidate?.icon?.data" alt="" />
-                }
-              </div>
+              </span>
             }
-          </div>
-          <div class="options">
-            @if (showContent(item, "active")) {
-              <div class="active"></div>
-            }
-          </div>
-        </div>
+          </button>
+        </li>
       }
-    } @else {
-      <div
-        class="noItems item d-flex align-items-center justify-content-center"
-      >
-        You have no {{ noItems }} yet
-      </div>
-      <div
-        class="position-absolute bottom-20 w-93 d-flex align-items-center justify-content-center"
-      >
-        <button
-          class="btn-default-blue default-stepper-button btn-primary"
-          (click)="onAddItem()"
-        >
+    </ul>
+  } @else {
+    <div class="empty">
+      <p>You have no {{ noItems }} yet</p>
+      @if (canAdd) {
+        <button type="button" class="btn" (click)="addItem.emit(true)">
           Add {{ noItems }}
         </button>
-      </div>
-    }
-  </div>
-</div>
+      }
+    </div>
+  }
+</section>

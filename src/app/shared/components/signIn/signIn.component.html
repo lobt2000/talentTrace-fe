@@ -1,81 +1,33 @@
-<div class="signIn-form" [formGroup]="form">
-  <div
-    class="form-container"
-    [ngStyle]="{ 'margin-top': typeOfUser == 'user' ? '0px' : '40px' }"
-  >
-    <div class="form-block">
-      <label for="">Email address</label>
-      <input type="text" placeholder="Email" [formControlName]="'email'" />
-      @if (
-        form.get("email").hasError("email") &&
-        !form.get("email").hasError("required")
-      ) {
-        <span class="default-input-error-message">
-          Please enter a valid email address
-        </span>
-      }
-      @if (form.get("email").hasError("required")) {
-        <span class="default-input-error-message">
-          Email is <strong>required</strong>
-        </span>
-      }
-    </div>
-    <div class="form-block">
-      <label for="">Password</label>
-      <input
-        type="text"
-        placeholder="Password"
-        [formControlName]="'password'"
-      />
-      @if (
-        form.get("password").hasError("pattern") &&
-        !form.get("password").hasError("required")
-      ) {
-        <span class="default-input-error-message">
-          * Width 8-30, At least one: upper & lower letter, number, special
-          sympol
-        </span>
-      }
-      @if (form.get("password").hasError("required")) {
-        <span class="default-input-error-message">
-          Password is <strong>required</strong>
-        </span>
-      }
-    </div>
-    @if (typeOfUser == "user") {
-      <div class="form-block">
-        <label for="">Company Email address</label>
-        <input
-          type="text"
-          placeholder="Company Email"
-          [formControlName]="'companyEmail'"
-        />
-        @if (
-          form.get("companyEmail").hasError("email") &&
-          !form.get("companyEmail").hasError("required")
-        ) {
-          <span class="default-input-error-message">
-            Please enter a valid email address
-          </span>
-        }
-        @if (form.get("companyEmail").hasError("required")) {
-          <span class="default-input-error-message">
-            Company Email is <strong>required</strong>
-          </span>
-        }
-      </div>
+<form class="auth-form" [formGroup]="form" (ngSubmit)="submitForm()">
+  <mat-form-field appearance="outline">
+    <mat-label>{{ "Email" | translate }}</mat-label>
+    <input
+      matInput
+      type="email"
+      formControlName="email"
+      autocomplete="username"
+    />
+    @if (form.get("email").invalid) {
+      <mat-error>{{ "Enter a valid email address" | translate }}</mat-error>
     }
-  </div>
-  <p class="forget-password" [routerLink]="['/forgot-password']">
-    Forget password?
+  </mat-form-field>
+  @if (form.get("companyEmail"); as companyEmail) {
+    <mat-form-field appearance="outline">
+      <mat-label>{{ "Company email" | translate }}</mat-label>
+      <input matInput type="email" formControlName="companyEmail" />
+      @if (companyEmail.invalid) {
+        <mat-error>{{
+          "Enter your company's email address" | translate
+        }}</mat-error>
+      }
+    </mat-form-field>
+  }
+  <app-password-field [control]="password"></app-password-field>
+  <button type="submit" class="btn btn-main">
+    {{ "Sign In" | translate }}
+  </button>
+  <p class="auth-links">
+    <a routerLink="/forgot-password">{{ "Forgot password?" | translate }}</a>
+    <a routerLink="/registration">{{ "Create an account" | translate }}</a>
   </p>
-  <button class="signIn-button" (click)="submitForm()">ENTER</button>
-  <p class="cross-line-block">
-    <span class="cross-line-title">Or</span>
-  </p>
-  <div class="another-login-block">
-    <button class="another-login-button">
-      <img src="../../../assets/svg/google.svg" alt="" /> Google
-    </button>
-  </div>
-</div>
+</form>

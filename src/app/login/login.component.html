@@ -1,13 +1,13 @@
-<main class="component-background">
-  <section class="login-block">
-    <h2>SIGN IN</h2>
-
+<main class="auth-page">
+  <section class="auth-card">
+    <a class="brand" routerLink="/home">
+      <img src="assets/img/logo2.0.png" alt="" />TalentTrace
+    </a>
+    <h1>{{ "Sign In" | translate }}</h1>
     <app-tab-container
-      class="tab-container"
-      [typeOfAction]="'login'"
+      typeOfAction="login"
       (formCompanyValue)="loginByCompany($event)"
       (formUserValue)="loginUser($event)"
-    >
-    </app-tab-container>
+    ></app-tab-container>
   </section>
 </main>

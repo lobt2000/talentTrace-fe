@@ -1,161 +1,67 @@
-import { Component, OnDestroy, OnInit } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
+import { switchMap } from 'rxjs';
 import { BreadcrumbsService } from 'src/app/service/breadcrumbs.service';
-import { CommonUrls } from 'src/app/shared/constansts/common/common.constants';
+import { DialogService } from 'src/app/service/dialog.service';
+import { PageActions } from 'src/app/shared/constansts/page-actions.model';
 import { IOptions } from 'src/app/shared/interfaces/options.interface';
+import { searchPeople } from 'src/app/shared/utils/search';
 import { CandidatesService } from './services/candidates.service';
-import { LoadingService } from 'src/app/service/loading.service';
-import { Subject, filter, switchMap, takeUntil } from 'rxjs';
 
 @Component({
   selector: 'app-candidates',
   templateUrl: './candidates.component.html',
-  styleUrls: ['./candidates.component.scss'],
   standalone: false,
 })
-export class CandidatesComponent implements OnInit, OnDestroy {
-  defaultBreadcrumb = {
+export class CandidatesComponent implements OnInit {
+  readonly defaultBreadcrumb = {
     label: 'Candidates',
     value: 'candidates',
     link: '/manager/candidates',
   };
-
-  candidates = [];
-  candidateOption: Array<IOptions> = [
-    {
-      type: 'message',
-      name: 'Write a message',
-      icon: {
-        name: 'chat',
-        color: 'gray',
-      },
-    },
-    {
-      type: 'delete_from_vacancy',
-      name: 'Delete from vacancy',
-      icon: {
-        name: 'delete',
-        color: 'red',
-      },
-    },
+  readonly candidateOption: Array<IOptions> = [
     {
       type: 'delete',
       name: 'Delete permanently',
-      icon: {
-        name: 'delete_forever',
-        color: 'red',
-      },
+      icon: { name: 'delete_forever', color: 'red' },
     },
   ];
-
-  filterList: Array<any> = [
-    {
-      name: 'Expirience',
-      type: 'checkbox',
-      options: [
-        {
-          name: '< 1 year',
-          id: 0,
-        },
-        {
-          name: '1..3 years',
-          id: 0,
-        },
-        {
-          name: '3..5 years',
-          id: 0,
-        },
-      ],
-    },
-    {
-      name: 'City',
-      type: 'select',
-      options: [
-        {
-          name: 'Lviv',
-          id: 0,
-        },
-        {
-          name: 'Kyiv',
-          id: 0,
-        },
-        {
-          name: 'Ternopil',
-          id: 0,
-        },
-      ],
-    },
-  ];
-  sortsList: Array<any> = [
-    {
-      name: '',
-      id: 0,
-    },
-    {
-      name: '1..3 years',
-      id: 0,
-    },
-    {
-      name: '3..5 years',
-      id: 0,
-    },
-  ];
-
-  destroy$ = new Subject();
+  candidates: any[] = [];
+  query = '';
 
   constructor(
     private breadcrumbsService: BreadcrumbsService,
     private router: Router,
     private route: ActivatedRoute,
     private candidatesService: CandidatesService,
-    private loadingService: LoadingService,
+    private dialogs: DialogService,
   ) {}
 
   ngOnInit(): void {
-    this.breadcrumbsService.removeActiveBreadcrumb();
-    this.getAllCandidates();
-  }
-
-  onGoToCandidate(candidate) {
-    this.router.navigate([candidate.id], {
-      relativeTo: this.route,
-    });
-  }
-
-  onDelete(candidate) {
-    this.candidatesService
-      .onDelete()
-      .pipe(
-        filter((res) => !!res),
-        switchMap((el) => {
-          this.loadingService.setLoading(true);
-          return this.candidatesService.deleteCandidate(candidate['id']);
-        }),
-      )
-      .subscribe((res) => {
-        this.loadingService.setLoading(false);
-        const router = [CommonUrls.Manager, 'candidates'];
-        this.router.navigate(router);
-      });
-  }
-
-  getAllCandidates() {
-    this.loadingService.setLoading(true);
+    this.breadcrumbsService.setTrail();
     this.candidatesService
       .getAllCandidates()
-      .pipe(takeUntil(this.destroy$))
-      .subscribe((res) => {
-        this.candidates = res.data;
-        this.loadingService.setLoading(false);
-      });
+      .subscribe((res) => (this.candidates = res.data));
+  }
+
+  get visibleCandidates() {
+    return searchPeople(this.candidates, this.query);
+  }
+
+  onGoToCandidate({ id }) {
+    this.router.navigate([id], { relativeTo: this.route });
   }
 
   onAddCandidate() {
-    this.router.navigate([CommonUrls.Manager, 'candidates', 'Creation']);
+    this.onGoToCandidate({ id: PageActions.CREATION });
   }
 
-  ngOnDestroy(): void {
-    this.destroy$.next(true);
-    this.destroy$.unsubscribe();
+  onDelete({ id, name }) {
+    this.dialogs
+      .confirm(`Delete ${name} and all their interview stages?`)
+      .pipe(switchMap(() => this.candidatesService.deleteCandidate(id)))
+      .subscribe(
+        () => (this.candidates = this.candidates.filter((el) => el.id !== id)),
+      );
   }
 }

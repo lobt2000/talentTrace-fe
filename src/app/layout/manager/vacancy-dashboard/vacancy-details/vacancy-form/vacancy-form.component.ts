@@ -1,203 +1,122 @@
 import {
   Component,
-  Input,
-  OnInit,
   EventEmitter,
-  Output,
-  ChangeDetectionStrategy,
+  Input,
   OnChanges,
-  ChangeDetectorRef,
+  OnInit,
+  Output,
+  SimpleChanges,
 } from '@angular/core';
-import {
-  FormBuilder,
-  UntypedFormControl,
-  UntypedFormGroup,
-  Validators,
-} from '@angular/forms';
-import { MatDialog } from '@angular/material/dialog';
-import ClassicEditor from '@ckeditor/ckeditor5-build-classic';
-import { debounceTime } from 'rxjs';
-import {
-  Skills,
-  getSkillsArray,
-} from 'src/app/shared/constansts/vacation.constants';
+import { FormBuilder, FormGroup, Validators } from '@angular/forms';
+import { DialogService } from 'src/app/service/dialog.service';
+import { getSkillsArray } from 'src/app/shared/constansts/vacation.constants';
+import { readPickedFile } from 'src/app/shared/utils/file';
+import { decodeLegacyHtml } from 'src/app/shared/utils/html';
+
+const DEFAULT_COVER = { data: 'assets/img/default-cover.svg' };
 
 @Component({
   selector: 'app-vacancy-form',
   templateUrl: './vacancy-form.component.html',
   styleUrls: ['./vacancy-form.component.scss'],
-  changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: false,
 })
 export class VacancyFormComponent implements OnInit, OnChanges {
   @Input() isCreation: boolean;
+  @Input() canEdit: boolean = false;
   @Input() vacancy_details;
-  @Output() changeFormValue: EventEmitter<UntypedFormGroup> =
-    new EventEmitter();
-  @Output() editFormValue: EventEmitter<UntypedFormGroup> = new EventEmitter();
-  editor = ClassicEditor;
+  /** Emits the form once; the page reads it when creating the vacancy. */
+  @Output() formReady: EventEmitter<FormGroup> = new EventEmitter();
+  @Output() editFormValue: EventEmitter<any> = new EventEmitter();
 
-  editorData = '';
-  editMode: string;
-  currManager;
-
-  candidates = [
-    {
-      name: 'Josef Monit',
-
-      image: 'assets/img/dev-company-logo.jpeg',
-    },
-    {
-      name: 'Rober Nodur',
-      image: 'assets/img/logo2.0.png',
-    },
-  ];
-  jobTypes: Array<any> = [
+  isEditing: boolean = false;
+  readonly skills = getSkillsArray();
+  readonly jobTypes = [
     { name: 'Full-Time', id: 0 },
     { name: 'Part-Time', id: 1 },
     { name: 'Seasonal', id: 2 },
     { name: 'Contract', id: 3 },
     { name: 'Temporary', id: 4 },
   ];
-  currencies: Array<any> = [
+  readonly currencies = [
     { name: 'usd', icon: 'attach_money', id: 0 },
     { name: 'eur', icon: 'euro_symbol', id: 1 },
     { name: 'gbp', icon: 'currency_pound', id: 2 },
-    { name: 'uah', icon: 'euro_symbol', id: 3 },
+    { name: 'uah', icon: 'currency_exchange', id: 3 },
   ];
-  form: UntypedFormGroup;
 
-  constructor(private fb: FormBuilder) {}
+  form = this.fb.group({
+    name: ['', Validators.required],
+    description: ['', Validators.required],
+    range: this.fb.group({
+      start: [null as Date | null, Validators.required],
+      end: [null as Date | null, Validators.required],
+    }),
+    quota: [null as number | null, [Validators.required, Validators.min(1)]],
+    expirience: ['', Validators.required],
+    jobType: [null as any, Validators.required],
+    salary: this.fb.group({
+      currency: [null as any, Validators.required],
+      value: [null as number | null, [Validators.required, Validators.min(0)]],
+    }),
+    location: [''],
+    skill: [[] as any[], Validators.required],
+    bgIcon: [DEFAULT_COVER],
+    hiring_manger: [''],
+  });
+
+  constructor(
+    private fb: FormBuilder,
+    private dialogs: DialogService,
+  ) {}
 
   ngOnInit(): void {
-    this.currManager = JSON.parse(localStorage.getItem('userData'));
-    this.buildInfoForm();
+    this.formReady.emit(this.form);
   }
 
-  ngOnChanges(): void {
-    if (!this.isCreation) {
-      this.updateForm();
-    }
+  ngOnChanges({ vacancy_details }: SimpleChanges): void {
+    if (vacancy_details) this.resetForm();
   }
 
-  buildInfoForm() {
-    this.form = this.fb.group({
-      range: this.fb.group({
-        start: this.fb.control(<Date | null>null, [Validators.required]),
-        end: this.fb.control(<Date | null>null, [Validators.required]),
-      }),
-      quota: this.fb.control('', [Validators.required]),
-      expirience: this.fb.control('', [Validators.required]),
-      jobType: this.fb.control('', [Validators.required]),
-      salary: this.fb.group({
-        currency: this.fb.control('', [Validators.required]),
-        value: this.fb.control('', [Validators.required]),
-      }),
-      location: this.fb.control(''),
-      skill: this.fb.control('', [Validators.required]),
-      bgIcon: this.fb.control({
-        data: 'assets/img/vacation-header-background.jpeg',
-      }),
-      name: this.fb.control('', [Validators.required]),
-      description: this.fb.control('', [Validators.required]),
-      hiring_manger: this.fb.control(this.currManager.name),
-    });
-
-    this.changeEditMode();
-
-    this.form.valueChanges.pipe(debounceTime(300)).subscribe(() => {
-      this.changeFormValue.emit(this.form);
-    });
-  }
-
-  updateForm() {
-    if (this.form) {
-      console.log(this.vacancy_details);
-
-      this.form?.patchValue({
-        ...this.vacancy_details,
-        description: this.vacancy_details?.description
-          .replace(/&lt;/gm, '<')
-          .replace(/&nbsp;/gm, ' '),
-        jobType: this.jobTypes.find(
-          (el) => el.id === this.vacancy_details.jobType.id,
-        ),
-        salary: {
-          currency: this.currencies.find(
-            (el) => el.id === this.vacancy_details.salary.currency.id,
-          ),
-          value: this.vacancy_details.salary.value,
-        },
-      });
-
-      this.editorData = this.vacancy_details?.description
-        .replace(/&lt;/gm, '<')
-        .replace(/&nbsp;/gm, ' ');
-    }
-
-    this.changeEditMode;
-  }
-
-  get getSelectedValue() {
-    return this.currencies.find(
-      (res) => res.icon == this.form.get('salary').value.currency.icon,
-    )?.icon;
-  }
-
-  onChange({ editor }) {
-    this.editorData = editor.getData();
-    this.form.get('description').patchValue(this.editorData);
-  }
-
-  openLocationModal() {
-    // this.dialog.closeAll();
-    // this.dialog.open(GoogleMapsModalComponent, {
-    //   width: '60vw',
-    //   height: '600px',
-    //   position: {
-    //     left: 'calc(50% - 20vw)',
-    //   },
-    //   data: '',
-    // });
-  }
-
-  triggerAnimation(type: boolean, editType: string, close?: boolean) {
-    this.editMode = editType;
-    setTimeout(() => {
-      type ? this.form.enable() : close ? this.form.disable() : this.onEdit();
-    }, 500);
-  }
-
-  get skills(): Array<Skills | string> {
-    return getSkillsArray();
-  }
-
-  changeEditMode() {
+  resetForm() {
+    this.isEditing = this.isCreation;
     if (this.isCreation) {
-      this.editMode = 'edit';
-      this.form.enable();
-    } else {
-      this.editMode = 'save';
-      this.form.disable();
+      this.form.controls.hiring_manger.setValue(
+        this.vacancy_details.managers[0]?.name ?? '',
+      );
+      return;
     }
-  }
-
-  onUploadBgImg(event) {
-    if (event.target.files && event.target.files[0]) {
-      let reader = new FileReader();
-      reader.onload = (e) => {
-        this.form.get('bgIcon').patchValue({ data: e.target.result });
-      };
-
-      reader.readAsDataURL(event.target.files[0]);
-    }
+    this.form.reset({ bgIcon: DEFAULT_COVER });
+    this.form.patchValue({
+      ...this.vacancy_details,
+      description: this.description,
+    });
   }
 
   onEdit() {
-    this.editFormValue.emit(this.form);
+    this.form.markAllAsTouched();
+    if (this.form.valid) this.editFormValue.emit(this.form.getRawValue());
   }
 
-  getFormControl(name: string): UntypedFormControl {
-    return this.form.get(name) as UntypedFormControl;
+  async onUploadBgImg(event: Event) {
+    try {
+      const data = await readPickedFile(event, 'image');
+      if (data) this.form.controls.bgIcon.setValue({ data });
+    } catch (error) {
+      this.dialogs.message(error.message, "Can't use this file");
+    }
+  }
+
+  sameOption(a, b): boolean {
+    return a?.id === b?.id;
+  }
+
+  get description(): string {
+    return decodeLegacyHtml(this.vacancy_details?.description);
+  }
+
+  get cover(): string {
+    const { data } = this.form.value.bgIcon ?? DEFAULT_COVER;
+    return `url("${data}")`;
   }
 }

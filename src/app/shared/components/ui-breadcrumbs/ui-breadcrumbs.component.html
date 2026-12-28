@@ -1,13 +1,17 @@
-@if (breadcrumbs) {
-  <div class="ui-breadcrumbs d-flex align-items-center">
-    @for (breadcrumb of breadcrumbs; track breadcrumb; let i = $index) {
-      <div class="item-breadcrumb" (click)="onBreadcrumb(breadcrumb, i)">
-        <div
-          class="background-breadcrumbs d-flex align-items-center justify-content-center"
-        >
-          {{ breadcrumb.label | translate }}
-        </div>
-      </div>
-    }
-  </div>
+@if (breadcrumbs && breadcrumbs.length > 1) {
+  <nav aria-label="Breadcrumbs">
+    <ol>
+      @for (breadcrumb of breadcrumbs; track $index) {
+        <li>
+          @if ($last) {
+            <span aria-current="page">{{ breadcrumb?.label }}</span>
+          } @else {
+            <button type="button" (click)="onBreadcrumb(breadcrumb)">
+              {{ breadcrumb?.label }}
+            </button>
+          }
+        </li>
+      }
+    </ol>
+  </nav>
 }

@@ -1,152 +1,93 @@
-<mat-tab-group
-  class="w-100 mt-15"
-  [class]="feedbacks?.length ? 'h-100' : 'h-0'"
->
-  @for (feedback of feedbacks; track feedback; let i = $index) {
-    <mat-tab class="position-relative" [(selectedIndex)]="select">
-      <ng-template mat-tab-label>
-        <div class="d-flex position-absolute top-8 right--100">
-          @if (!isCreation) {
-            @if (!feedback.editMode) {
-              <button
-                class="short-info-edit d-flex align-items-center cursor-pointer mr-2"
-                (click)="feedback.editMode = true"
-              >
-                <mat-icon>border_color</mat-icon>
-              </button>
-            }
-            @if (feedback.editMode) {
-              <button
-                class="short-info-edit d-flex align-items-center cursor-pointer mr-2"
-                (click)="onEditFeedback(i)"
-              >
-                <mat-icon class="save-style">done</mat-icon>
-              </button>
-            }
-            @if (feedback.editMode) {
-              <button
-                class="short-info-edit d-flex align-items-center cursor-pointer"
-                (click)="resetFeedback(i)"
-              >
-                <mat-icon>close</mat-icon>
-              </button>
-            }
-          }
-          @if (isCreation ? true : !feedback.editMode) {
-            <button
-              class="short-info-edit d-flex align-items-center cursor-pointer"
-              (click)="removeFeedback(feedback)"
-            >
-              <mat-icon>delete</mat-icon>
-            </button>
-          }
-        </div>
-        {{ feedback.name }}
-      </ng-template>
-      <div class="w-100 position-relative p-3">
-        @switch (feedback?.type) {
-          @case ("TECH") {
-            <ng-container
-              *ngTemplateOutlet="techFeedback; context: { $implicit: feedback }"
-            ></ng-container>
-          }
-          @case ("ENGLISH") {
-            <ng-container
-              *ngTemplateOutlet="
-                englishFeedback;
-                context: { $implicit: feedback }
-              "
-            ></ng-container>
-          }
-          @case ("HR") {
-            <ng-container
-              *ngTemplateOutlet="
-                GeneralFeedback;
-                context: { $implicit: feedback }
-              "
-            ></ng-container>
-          }
+<div class="toolbar">
+  @if (isEditing) {
+    <mat-form-field appearance="outline" subscriptSizing="dynamic" class="grow">
+      <mat-label>Review title</mat-label>
+      <input matInput [formControl]="titleControl" />
+      <mat-error>A title is required</mat-error>
+    </mat-form-field>
+    @if (availableTypes.length) {
+      <button type="button" class="btn" [matMenuTriggerFor]="types">
+        <mat-icon>add</mat-icon>Add feedback
+      </button>
+      <mat-menu #types="matMenu">
+        @for (type of availableTypes; track type.id) {
+          <button mat-menu-item (click)="onAddFeedback(type)">
+            {{ type.name }}
+          </button>
         }
-      </div>
-    </mat-tab>
-  }
-</mat-tab-group>
-
-<div
-  class="perfomance-title position-absolute d-flex align-items-center justify-content-center top-82"
->
-  <input
-    class="perfomance-title-input text-align-center"
-    [formControl]="titleControl"
-    placeholder="Perfomance title"
-    [class.invalid]="titleControl.invalid"
-    type="text"
-  />
-</div>
-
-<div
-  class="position-absolute d-flex align-items-end justify-content-between top-82 right-20"
->
-  @if (isCreation) {
-    <button
-      class="default-stepper-button btn-default-green w-100 mt-0 pl-3 pr-3"
-      (click)="onCreate()"
-    >
-      Create
+      </mat-menu>
+    }
+    <button type="button" class="btn" (click)="onCancel()">Cancel</button>
+    <button type="button" class="btn btn-main" (click)="onSave()">
+      {{ isCreation ? "Create review" : "Save" }}
+    </button>
+  } @else {
+    <h2>{{ titleControl.value }}</h2>
+    <button type="button" class="btn btn-main" (click)="isEditing = true">
+      Edit
     </button>
   }
-  <div class="d-flex colDir align-items-center justify-content-between">
-    <mat-form-field class="feedback-stage-select w-100 position-relative">
-      <mat-select
-        class="h-100"
-        [formControl]="feedbackStageControl"
-        placeholder="Choose feedback"
-      >
-        @for (type of defaultFeedbackStage; track type) {
-          <mat-option [value]="type">
-            {{ type?.name }}
-          </mat-option>
-        }
-      </mat-select>
-    </mat-form-field>
-  </div>
-
-  <button
-    class="add d-flex align-items-center justify-content-center cursor-pointer position-relative ml-2 mr-2"
-    (click)="addFeedbackStage()"
-  >
-    <mat-icon> add </mat-icon>
-  </button>
 </div>
-
-@if (!feedbacks?.length) {
-  <ng-container *ngTemplateOutlet="noItems"></ng-container>
+@if (feedbacks.length) {
+  <mat-tab-group [(selectedIndex)]="select">
+    @for (feedback of feedbacks; track feedback.id) {
+      <mat-tab [label]="feedback.name">
+        @switch (feedback.type) {
+          @case ("HR") {
+            <app-file-field
+              title="Upload the feedback as a PDF"
+              [canEdit]="isEditing"
+              [data]="feedback.fileData"
+              (dataChange)="onChangeFile(feedback, $event)"
+            ></app-file-field>
+          }
+          @case ("ENGLISH") {
+            <app-english-feedback
+              [feedback]="feedback"
+              [canEdit]="isEditing"
+            ></app-english-feedback>
+          }
+          @case ("TECH") {
+            <app-tech-feedback
+              [feedback]="feedback"
+              [canEdit]="isEditing"
+              (fileChange)="onChangeFile(feedback, $event)"
+            ></app-tech-feedback>
+          }
+          @default {
+            @if (isEditing) {
+              <app-rich-text
+                [initialText]="decode(feedback.textFeedback)"
+                (textChange)="feedback.textFeedback = $event"
+              ></app-rich-text>
+            } @else {
+              <div
+                class="panel rich-text"
+                [innerHTML]="decode(feedback.textFeedback)"
+              ></div>
+            }
+          }
+        }
+        @if (isEditing) {
+          <div class="card-actions">
+            <button
+              type="button"
+              class="btn btn-danger"
+              (click)="onRemoveFeedback(feedback)"
+            >
+              Remove this feedback
+            </button>
+          </div>
+        }
+      </mat-tab>
+    }
+  </mat-tab-group>
+} @else {
+  <p class="empty">
+    {{
+      isEditing
+        ? "Use “Add feedback” to start this review"
+        : "This review has no feedback"
+    }}
+  </p>
 }
-
-<ng-template #GeneralFeedback let-feedback>
-  <app-general-feedback [feedback]="feedback" [id]="id"></app-general-feedback>
-</ng-template>
-
-<ng-template #englishFeedback let-feedback>
-  <app-english-feedback
-    [feedback]="feedback"
-    [id]="id"
-    (updateFeedback)="onUpdateFeedback($event)"
-  ></app-english-feedback>
-</ng-template>
-
-<ng-template #techFeedback let-data>
-  <app-tech-feedback [feedback]="data" [id]="id"></app-tech-feedback>
-</ng-template>
-
-<ng-template #evidenceFeedback> </ng-template>
-
-<ng-template #noItems>
-  <div
-    class="noItem card-add white d-flex align-items-center colDir justify-content-center position-relative"
-  >
-    <mat-icon class="position-absolute">reply</mat-icon>
-    <h3 class="mb-3">For now you have no Feedback!!!</h3>
-    <h3>Please choose feedback and click on PLUS button above</h3>
-  </div>
-</ng-template>

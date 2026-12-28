@@ -1,0 +1,30 @@
+@if (data) {
+  @if (isVideo) {
+    <video controls [src]="data"></video>
+  } @else {
+    <pdf-viewer
+      [src]="data"
+      [render-text]="true"
+      [original-size]="false"
+    ></pdf-viewer>
+  }
+  @if (canEdit) {
+    <button type="button" class="btn" (click)="dataChange.emit(null)">
+      <mat-icon>delete</mat-icon>{{ "Remove file" | translate }}
+    </button>
+  }
+} @else if (canEdit) {
+  <label class="drop">
+    <mat-icon>cloud_upload</mat-icon>
+    <strong>{{ title | translate }}</strong>
+    <span class="muted">{{ "Up to" | translate }} {{ maxMb }} MB</span>
+    <input
+      class="visually-hidden"
+      type="file"
+      [accept]="accept"
+      (change)="onPick($event)"
+    />
+  </label>
+} @else {
+  <p class="empty">{{ "No file" | translate }}</p>
+}

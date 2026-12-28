@@ -1,40 +1,25 @@
-<div
-  class="perfomances-header d-flex align-items-center justify-content-between"
->
-  <app-ui-search></app-ui-search>
-  <div class="actions d-flex align-items-center justify-content-between">
-    <button
-      class="add d-flex align-items-center justify-content-center p-1 cursor-pointer position-relative ml-2 mr-2"
-      (click)="onAddPerfomance()"
-    >
-      <mat-icon> add </mat-icon>
-    </button>
-    <!-- <button class="compare d-flex align-items-center justify-content-center p-1 cursor-pointer position-relative">
-    <mat-icon> widgets </mat-icon>
-    <div class="comparing-count position-absolute">2</div>
-  </button> -->
-    <!-- <app-ui-filter [filtersList]="filterList"></app-ui-filter>
-
-  <app-ui-sort [sortsList]="sortsList"></app-ui-sort> -->
-  </div>
+<div class="toolbar">
+  <app-ui-search
+    placeholder="Search by title"
+    (changed)="query = $event"
+  ></app-ui-search>
+  <button type="button" class="btn btn-main" (click)="onOpen()">
+    <mat-icon>add</mat-icon>New review
+  </button>
 </div>
-@if (perfomances?.length) {
-  <div class="perfomances-body d-flex align-items-start justify-content-start">
-    @for (item of perfomances; track item) {
-      <app-perfomance-card
-        [perfomance]="item"
-        [moreOptions]="perfomanceOption"
-        (goToItem)="onGoToPerfomance($event)"
-        (triggerAction)="onDelete(item)"
-      ></app-perfomance-card>
-    }
-  </div>
-} @else {
-  <div
-    class="noItem card-add white d-flex align-items-center colDir justify-content-center position-relative"
-  >
-    <mat-icon class="position-absolute">reply</mat-icon>
-    <h3 class="mb-3">For now you have no item!!!</h3>
-    <h3>Please click on PLUS button above</h3>
-  </div>
-}
+<div class="card-grid">
+  @for (item of visiblePerfomances; track item.id) {
+    <app-perfomance-card
+      [perfomance]="item"
+      [moreOptions]="perfomanceOption"
+      (goToItem)="onOpen($event.id)"
+      (triggerAction)="onDelete(item)"
+    ></app-perfomance-card>
+  } @empty {
+    <p class="empty">
+      {{
+        perfomances.length ? "Nothing matches your search" : "No reviews yet"
+      }}
+    </p>
+  }
+</div>

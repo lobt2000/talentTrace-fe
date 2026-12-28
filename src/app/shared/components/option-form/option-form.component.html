@@ -1,0 +1,32 @@
+<form [formGroup]="form" (ngSubmit)="onSubmit()">
+  <mat-form-field appearance="outline">
+    <mat-label>{{ label }}</mat-label>
+    <input
+      matInput
+      formControlName="name"
+      placeholder="Choose or type a new one"
+      [matAutocomplete]="auto"
+    />
+    <mat-autocomplete #auto="matAutocomplete">
+      @for (option of suggestions; track option.name) {
+        <mat-option [value]="option.name">{{ option.name }}</mat-option>
+      }
+    </mat-autocomplete>
+    <mat-error>
+      {{
+        form.controls.name.hasError("taken")
+          ? "This one is already added"
+          : "Choose or type a name"
+      }}
+    </mat-error>
+  </mat-form-field>
+  @if (withScore) {
+    <mat-form-field appearance="outline">
+      <mat-label>Score, 0 to 100</mat-label>
+      <input matInput type="number" min="0" max="100" formControlName="value" />
+      <mat-error>Enter a number from 0 to 100</mat-error>
+    </mat-form-field>
+  }
+  <button type="submit" class="btn btn-main">Add</button>
+  <button type="button" class="btn" (click)="cancelled.emit()">Cancel</button>
+</form>

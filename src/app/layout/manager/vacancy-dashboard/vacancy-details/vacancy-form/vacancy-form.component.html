@@ -1,267 +1,179 @@
-<div class="tab-container d-flex justify-content-between" [formGroup]="form">
-  <div class="job-main-info colDir d-flex align-items-center">
-    <div class="job-header mb-4">
-      <p class="font-w-bold font-size-20 ml-1">Header</p>
-      <div
-        class="header-img position-relative"
-        [style]="{
-          'background-image':
-            'url(' + getFormControl('bgIcon')?.value?.data + ')',
-        }"
-      >
-        <button
-          class="change-image position-absolute d-flex align-items-center"
-        >
-          <mat-icon>image</mat-icon>
-          Change
+@if (!isCreation && canEdit) {
+  <div class="toolbar">
+    @if (isEditing) {
+      <button type="button" class="btn" (click)="resetForm()">Cancel</button>
+      <button type="button" class="btn btn-main" (click)="onEdit()">
+        Save
+      </button>
+    } @else {
+      <button type="button" class="btn btn-main" (click)="isEditing = true">
+        Edit
+      </button>
+    }
+  </div>
+}
+<form class="vacancy" [formGroup]="form">
+  <section class="panel">
+    <div class="cover" [style.background-image]="cover">
+      @if (isEditing) {
+        <label class="btn">
+          <mat-icon>image</mat-icon>Change cover
           <input
-            class="change-image-input cursor-pointer"
+            class="visually-hidden"
             type="file"
+            accept="image/*"
             (change)="onUploadBgImg($event)"
           />
-        </button>
-      </div>
-    </div>
-    <div class="job-title">
-      <p class="font-w-bold font-size-20 ml-1">Job Title</p>
-      <div class="title position-relative mt-10">
-        <input
-          [class.invalid]="getFormControl('name').invalid"
-          class="title-input"
-          type="text"
-          [formControlName]="'name'"
-          [disabled]="false"
-        />
-        @if (!isCreation) {
-          <button
-            class="title-edit position-absolute d-flex align-items-center cursor-pointer"
-          >
-            <mat-icon>border_color</mat-icon>
-            Edit Title
-          </button>
-        }
-      </div>
-    </div>
-    <div class="job-description">
-      <p class="font-w-bold font-size-20 ml-1 mb-10">Job Description</p>
-      @if (editMode === "edit") {
-        <ckeditor
-          class="w-100 description"
-          [class.invalid]="getFormControl('description').invalid"
-          [editor]="editor"
-          [data]="editorData"
-          (change)="onChange($event)"
-        >
-        </ckeditor>
-      }
-      <div
-        class="description-text cursor-pointer mt-20 white"
-        [ngClass]="{
-          visible: editMode === 'save',
-          isEmpty: !editorData.length,
-        }"
-        [matTooltip]="'Click here for edit the description' | translate"
-        [matTooltipPosition]="'above'"
-        matTooltipClass="mat-custom-tooltip"
-        matTooltipClass="mat-custom-tooltip"
-        [innerHTML]="editorData"
-        (click)="triggerAnimation(true, 'edit')"
-      ></div>
-    </div>
-  </div>
-  <div class="short-info d-flex align-items-center colDir position-relative">
-    <div class="w-100 d-flex align-items-center justify-content-between mb-20">
-      <p class="font-w-bold font-size-20 orange w-100">Job Details</p>
-      @if (!isCreation) {
-        @if (form.enabled) {
-          <button
-            class="short-info-edit d-flex align-items-center cursor-pointer mr-2"
-            (click)="triggerAnimation(false, 'save', true)"
-          >
-            <mat-icon>close</mat-icon>
-          </button>
-        }
-        @if (form.disabled) {
-          <button
-            class="short-info-edit d-flex align-items-center cursor-pointer"
-            (click)="triggerAnimation(true, 'edit')"
-          >
-            <mat-icon [ngClass]="{ edit: editMode === 'edit' }"
-              >border_color</mat-icon
-            >
-          </button>
-        }
-        @if (form.enabled) {
-          <button
-            class="short-info-edit d-flex align-items-center cursor-pointer"
-            (click)="triggerAnimation(false, 'save')"
-          >
-            <mat-icon
-              class="save-style"
-              [ngClass]="{ save: editMode === 'save' }"
-              >done</mat-icon
-            >
-          </button>
-        }
+        </label>
       }
     </div>
-    @if (!isCreation) {
-      <div class="info w-100">
-        <p class="font-w-bold font-size-18 gray">Job Creation Date</p>
-        <p class="font-w-bold font-size-18 white">March 1, 2023</p>
-      </div>
+    @if (isEditing) {
+      <mat-form-field appearance="outline" class="w-100">
+        <mat-label>Job title</mat-label>
+        <input matInput formControlName="name" />
+        <mat-error>Job title is required</mat-error>
+      </mat-form-field>
+      <h2 id="description-label">Job description</h2>
+      <app-rich-text
+        aria-labelledby="description-label"
+        [initialText]="isCreation ? '' : description"
+        (textChange)="form.controls.description.setValue($event)"
+      ></app-rich-text>
+      @if (
+        form.controls.description.invalid && form.controls.description.touched
+      ) {
+        <p class="form-error" role="alert">Job description is required</p>
+      }
+    } @else {
+      <h2>Job description</h2>
+      <div class="rich-text" [innerHTML]="description"></div>
     }
-    <div class="info w-100">
-      <p class="font-w-bold font-size-18 gray">Recruitment Period</p>
-      <mat-form-field
-        class="edit-info w-100"
-        [class.invalid]="getFormControl('range').invalid"
-      >
-        <!-- <mat-label></mat-label> -->
-        <mat-date-range-input
-          class="h-100 d-flex align-items-center"
-          [formGroupName]="'range'"
-          [rangePicker]="picker"
-        >
-          <input
-            matStartDate
-            formControlName="start"
-            placeholder="Start date"
-          />
-          <input matEndDate formControlName="end" placeholder="End date" />
-        </mat-date-range-input>
-        <mat-datepicker-toggle
-          matIconSuffix
-          [for]="picker"
-        ></mat-datepicker-toggle>
-        <mat-date-range-picker #picker></mat-date-range-picker>
-
-        @if (
-          form.get("range")["controls"].start.hasError("matStartDateInvalid")
-        ) {
-          <mat-error>Invalid start date</mat-error>
-        }
-        @if (form.get("range")["controls"].end.hasError("matEndDateInvalid")) {
-          <mat-error>Invalid end date</mat-error>
-        }
-      </mat-form-field>
-    </div>
-    <div class="info w-100">
-      <p class="font-w-bold font-size-18 gray">Hiring manager</p>
-      <div class="hiring-manager d-flex align-items-center">
-        <img [src]="currManager.icon" alt="" />
-        <p class="font-size-18 font-w-bold white">
-          {{ currManager.name }}
-        </p>
-      </div>
-    </div>
-    <div class="info w-100">
-      <p class="font-w-bold font-size-18 gray">Recruitment Quota</p>
-      <input
-        formControlName="quota"
-        [class.invalid]="getFormControl('quota').invalid"
-        class="editFormInput font-size-18 font-w-bold"
-        type="number"
-      />
-    </div>
-    <div class="info w-100">
-      <p class="font-w-bold font-size-18 gray">Job Type</p>
-      <mat-form-field
-        class="edit-info position-relative"
-        [class.invalid]="getFormControl('jobType').invalid"
-      >
-        <!-- <mat-label></mat-label> -->
-        <mat-select class="h-100" [formControlName]="'jobType'">
-          @for (type of jobTypes; track type) {
-            <mat-option [value]="type">
-              {{ type.name }}
-            </mat-option>
-          }
-        </mat-select>
-      </mat-form-field>
-      <!-- <p class="font-w-bold font-size-18 white"> Fulltime </p> -->
-    </div>
-    <div class="info w-100">
-      <p class="font-w-bold font-size-18 gray">Expirience</p>
-      <input
-        formControlName="expirience"
-        [class.invalid]="getFormControl('expirience').invalid"
-        class="editFormInput font-size-18 font-w-bold"
-        type="text"
-        placeholder="5 Years+"
-      />
-    </div>
-    <div class="info w-100">
-      <p class="font-w-bold font-size-18 gray">Location</p>
-      <div class="w-100 d-flex align-items-center justify-content-between">
-        <p class="font-w-bold font-size-18 white">
-          <mat-icon>location_on</mat-icon>
-          {{ form.get("location").value }}
-        </p>
-        <button class="btn" (click)="openLocationModal()">
-          Set a location
-        </button>
-      </div>
-    </div>
-    <div class="info w-100">
-      <p class="font-w-bold font-size-18 gray">Salary</p>
-      <div
-        class="salary-control d-flex w-100 align-items-center"
-        [formGroupName]="'salary'"
-      >
-        <mat-form-field
-          class="edit-info position-relative"
-          [class.invalid]="getFormControl('salary').invalid"
-        >
-          <!-- <mat-label></mat-label> -->
-          <mat-select-trigger>
-            <div class="w-100 h-100 d-flex align-items-center pl-2">
-              <mat-icon>{{ getSelectedValue }}</mat-icon>
-            </div>
-          </mat-select-trigger>
-          <mat-select
-            class="h-100 position-absolute top-0"
-            [formControlName]="'currency'"
-          >
-            @for (currency of currencies; track currency) {
-              <mat-option [value]="currency">
-                <div class="currency-option">
-                  <mat-icon>
-                    {{ currency.icon }}
-                  </mat-icon>
-                  <!-- <span class="font-size-18 font-w-bold">- {{ currency.name }}</span> -->
-                </div>
-              </mat-option>
+  </section>
+  <section class="panel">
+    <h2>Job details</h2>
+    @if (isEditing) {
+      <div class="details">
+        <mat-form-field appearance="outline">
+          <mat-label>Recruitment period</mat-label>
+          <mat-date-range-input formGroupName="range" [rangePicker]="picker">
+            <input
+              matStartDate
+              formControlName="start"
+              placeholder="Start"
+              aria-label="Start date"
+            />
+            <input
+              matEndDate
+              formControlName="end"
+              placeholder="End"
+              aria-label="End date"
+            />
+          </mat-date-range-input>
+          <mat-datepicker-toggle
+            matIconSuffix
+            [for]="picker"
+          ></mat-datepicker-toggle>
+          <mat-date-range-picker #picker></mat-date-range-picker>
+          <mat-error>Choose a start and a later end date</mat-error>
+        </mat-form-field>
+        <mat-form-field appearance="outline">
+          <mat-label>People to hire</mat-label>
+          <input matInput type="number" min="1" formControlName="quota" />
+          <mat-error>Enter 1 or more</mat-error>
+        </mat-form-field>
+        <mat-form-field appearance="outline">
+          <mat-label>Job type</mat-label>
+          <mat-select formControlName="jobType" [compareWith]="sameOption">
+            @for (type of jobTypes; track type.id) {
+              <mat-option [value]="type">{{ type.name }}</mat-option>
             }
           </mat-select>
+          <mat-error>Job type is required</mat-error>
         </mat-form-field>
-        <input
-          [formControlName]="'value'"
-          [class.invalid]="getFormControl('salary').invalid"
-          class="editFormInput w-79 font-size-18 font-w-bold ml-2"
-          type="number"
-          placeholder="10000"
-        />
+        <mat-form-field appearance="outline">
+          <mat-label>Experience</mat-label>
+          <input matInput formControlName="expirience" placeholder="5+ years" />
+          <mat-error>Experience is required</mat-error>
+        </mat-form-field>
+        <mat-form-field appearance="outline">
+          <mat-label>Location</mat-label>
+          <input matInput formControlName="location" />
+        </mat-form-field>
+        <div class="salary" formGroupName="salary">
+          <mat-form-field appearance="outline">
+            <mat-label>Currency</mat-label>
+            <mat-select formControlName="currency" [compareWith]="sameOption">
+              @for (currency of currencies; track currency.id) {
+                <mat-option [value]="currency">{{
+                  currency.name | uppercase
+                }}</mat-option>
+              }
+            </mat-select>
+            <mat-error>Required</mat-error>
+          </mat-form-field>
+          <mat-form-field appearance="outline">
+            <mat-label>Salary</mat-label>
+            <input matInput type="number" min="0" formControlName="value" />
+            <mat-error>Enter 0 or more</mat-error>
+          </mat-form-field>
+        </div>
+        <mat-form-field appearance="outline">
+          <mat-label>Skills</mat-label>
+          <mat-select formControlName="skill" multiple>
+            @for (skill of skills; track skill) {
+              <mat-option [value]="skill">{{ skill }}</mat-option>
+            }
+          </mat-select>
+          <mat-error>Choose at least one skill</mat-error>
+        </mat-form-field>
       </div>
-      <!-- <p class="font-w-bold font-size-18 white"> <mat-icon>attach_money</mat-icon> 10000</p> -->
-    </div>
-    <div class="info w-100">
-      <p class="font-w-bold font-size-18 gray">Skils</p>
-      <mat-form-field
-        class="edit-info"
-        [class.invalid]="getFormControl('skill').invalid"
-      >
-        <!-- <mat-label></mat-label> -->
-        <mat-select
-          class="h-100 position-absolute top-0"
-          [formControlName]="'skill'"
-          multiple
-        >
-          @for (topping of skills; track topping) {
-            <mat-option [value]="topping">{{ topping }}</mat-option>
-          }
-        </mat-select>
-      </mat-form-field>
-    </div>
-  </div>
-</div>
+    } @else {
+      <div class="details facts">
+        @if (vacancy_details.createdAt; as created) {
+          <div class="fact">
+            <span>Created</span
+            ><strong>{{ created | date: "d MMM yyyy" }}</strong>
+          </div>
+        }
+        <div class="fact">
+          <span>Recruitment period</span>
+          <strong>
+            {{ vacancy_details.range?.start | date: "d MMM yyyy" }} –
+            {{ vacancy_details.range?.end | date: "d MMM yyyy" }}
+          </strong>
+        </div>
+        <div class="fact">
+          <span>People to hire</span
+          ><strong>{{ vacancy_details.quota }}</strong>
+        </div>
+        <div class="fact">
+          <span>Hiring manager</span>
+          <strong>{{ vacancy_details.hiring_manger || "—" }}</strong>
+        </div>
+        <div class="fact">
+          <span>Job type</span
+          ><strong>{{ vacancy_details.jobType?.name }}</strong>
+        </div>
+        <div class="fact">
+          <span>Experience</span
+          ><strong>{{ vacancy_details.expirience }}</strong>
+        </div>
+        <div class="fact">
+          <span>Location</span
+          ><strong>{{ vacancy_details.location || "—" }}</strong>
+        </div>
+        <div class="fact">
+          <span>Salary</span>
+          <strong>
+            {{ vacancy_details.salary?.value | number }}
+            {{ vacancy_details.salary?.currency?.name | uppercase }}
+          </strong>
+        </div>
+        <div class="fact">
+          <span>Skills</span
+          ><strong>{{ vacancy_details.skill?.join(", ") }}</strong>
+        </div>
+      </div>
+    }
+  </section>
+</form>

@@ -1,58 +1,28 @@
-<div class="page-content">
-  <div class="header d-flex align-items-center justify-content-between">
-    <h3>
-      {{
-        defaultQueryParams.actionType === "creation"
-          ? "Creation Form"
-          : ("Editing Form" | translate)
-      }}
-    </h3>
-    <div class="col-4 d-flex align-items-center justify-content-end">
-      @if (isCreationScrean) {
-        <button
-          class="default-stepper-button btn-default-green"
-          (click)="onSubmit()"
-        >
-          {{ "Save" | translate }}
-        </button>
-      }
-      @if (!isCreationScrean) {
-        <button
-          class="default-stepper-button btn-default-green"
-          (click)="changeScrean()"
-        >
-          {{ "Edit" | translate }}
-        </button>
-      }
-      @if (!isCreationScrean) {
-        <button
-          class="default-stepper-button btn-default-red"
-          (click)="onDelete()"
-        >
-          {{ "Delete" | translate }}
-        </button>
-      }
-    </div>
-  </div>
-
-  <div class="creation-form d-flex justify-content-around">
-    <app-general-info-profile
-      [editMode]="isCreationScrean"
-      [hideActionButton]="true"
-      [person]="currEmployee"
-      (updateFormValue)="onUpdateFormValue($event)"
-    >
-      <!-- <ng-container permissions>
-      <div class="row w-100 align-items-center justify-content-center position-relative">
-        <button class="default-stepper-button btn-blue" (click)="openPermissionsModal()">
-          {{ "Permissions" | translate }}
-        </button>
-        <div class="default-input-error-message position-absolute bottom--20"
-          *ngIf="form.get('permissions').hasError('required')">
-          Permissions is <strong>required</strong>
-        </div>
-      </div>
-    </ng-container> -->
-    </app-general-info-profile>
-  </div>
+<div class="toolbar">
+  <h2>
+    {{
+      (isEditing ? (id ? "Edit profile" : "New employee") : "Profile")
+        | translate
+    }}
+  </h2>
+  @if (isEditing) {
+    <button type="button" class="btn" (click)="onCancel()">
+      {{ "Cancel" | translate }}
+    </button>
+    <button type="button" class="btn btn-main" (click)="onSubmit()">
+      {{ "Save" | translate }}
+    </button>
+  } @else if (person) {
+    <button type="button" class="btn btn-danger" (click)="onDelete()">
+      {{ "Delete" | translate }}
+    </button>
+    <button type="button" class="btn btn-main" (click)="isEditing = true">
+      {{ "Edit" | translate }}
+    </button>
+  }
 </div>
+<app-general-info-profile
+  [editMode]="isEditing"
+  [person]="person"
+  (updateFormValue)="onUpdateFormValue($event)"
+></app-general-info-profile>

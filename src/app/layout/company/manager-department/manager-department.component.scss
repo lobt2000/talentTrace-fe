@@ -1,5 +1,0 @@
-@use "tools" as *;
-
-.page-content {
-  @include size(100%, calc(100vh - 110px));
-}

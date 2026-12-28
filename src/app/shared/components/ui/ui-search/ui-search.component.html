@@ -1,12 +1,7 @@
-<div class="wrap-input icon w-100">
-  <input
-    type="text"
-    #input
-    [formControl]="search"
-    [placeholder]="placeholder || 'Search by free text' | translate"
-  />
-  @if (search.value) {
-    <mat-icon class="icon-x" (click)="resetSearch()">close</mat-icon>
-  }
-  <mat-icon class="icon-search">search</mat-icon>
-</div>
+<mat-icon aria-hidden="true">search</mat-icon>
+<input
+  type="search"
+  [formControl]="search"
+  [placeholder]="placeholder | translate"
+  [attr.aria-label]="placeholder | translate"
+/>

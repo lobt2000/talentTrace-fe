@@ -1,492 +1,72 @@
-@if (editMode) {
-  <ng-container [formGroup]="employeeFrom">
-    <div
-      class="additional-info-block d-flex align-items-center justify-content-center position-relative"
-    >
-      <div class="user-icon">
-        <img src="../../../../assets/img/dev-company-logo.jpeg" alt="" />
-      </div>
-      <div class="d-flex w-90 colDir">
-        <div class="w-100 d-flex align-items-center justify-content-around">
-          <div class="w-40 position-relative">
-            <mat-form-field class="edit-info additional position-relative">
-              <mat-label>Status</mat-label>
-              <mat-select class="h-100" [formControlName]="'status'">
-                @for (type of status; track type) {
-                  <mat-option [value]="type">
-                    {{ type.name }}
-                  </mat-option>
-                }
-              </mat-select>
+<form class="profile" [formGroup]="employeeFrom">
+  @for (section of sections; track section.title) {
+    <section class="panel">
+      <h2>{{ section.title | translate }}</h2>
+      <div class="field-grid" [class.facts]="!editMode">
+        @for (field of section.fields; track field.name) {
+          @if (!isShown(field.name)) {
+          } @else if (!editMode) {
+            <div class="fact">
+              <span>{{ field.label | translate }}</span>
+              <strong>
+                {{
+                  (field.kind === "date"
+                    ? (getValue(field.name) | date: "d MMM yyyy")
+                    : getValue(field.name)) || "—"
+                }}
+              </strong>
+            </div>
+          } @else if (field.kind === "date") {
+            <mat-form-field appearance="outline">
+              <mat-label>{{ field.label | translate }}</mat-label>
+              <input
+                matInput
+                [formControlName]="field.name"
+                [matDatepicker]="picker"
+              />
+              <mat-datepicker-toggle
+                matIconSuffix
+                [for]="picker"
+              ></mat-datepicker-toggle>
+              <mat-datepicker #picker></mat-datepicker>
+              <mat-error>{{ "Enter a valid date" | translate }}</mat-error>
             </mat-form-field>
-            @if (employeeFrom.get("status").hasError("required")) {
-              <mat-error class="position-absolute">
-                Status is <strong>required</strong>
-              </mat-error>
-            }
-          </div>
-          <div class="w-40 position-relative">
-            <mat-form-field class="edit-info additional position-relative">
-              <mat-label>Type</mat-label>
-              <mat-select class="h-100" [formControlName]="'employmentType'">
-                @for (type of employmentType; track type) {
-                  <mat-option [value]="type">
-                    {{ type.name }}
-                  </mat-option>
+          } @else {
+            <mat-form-field appearance="outline">
+              <mat-label>{{ field.label | translate }}</mat-label>
+              @switch (field.kind) {
+                @case ("select") {
+                  <mat-select
+                    [formControlName]="field.name"
+                    [compareWith]="sameOption"
+                    (selectionChange)="onSelect(field.name)"
+                  >
+                    @for (option of getOptions(field.name); track option.id) {
+                      <mat-option [value]="option">{{
+                        option.name
+                      }}</mat-option>
+                    }
+                  </mat-select>
                 }
-              </mat-select>
+                @default {
+                  <input
+                    matInput
+                    [type]="field.kind"
+                    [formControlName]="field.name"
+                  />
+                }
+              }
+              @if (employeeFrom.get(field.name).hasError("email")) {
+                <mat-error>{{
+                  "Enter a valid email address" | translate
+                }}</mat-error>
+              } @else if (employeeFrom.get(field.name).invalid) {
+                <mat-error>{{ "Required" | translate }}</mat-error>
+              }
             </mat-form-field>
-            @if (employeeFrom.get("employmentType").hasError("required")) {
-              <mat-error class="position-absolute">
-                Type is <strong>required</strong>
-              </mat-error>
-            }
-          </div>
-        </div>
-        <ng-content select="[permissions]"></ng-content>
-      </div>
-      @if (!hideActionButton) {
-        <button
-          class="short-info-edit d-flex align-items-center cursor-pointer position-absolute right-20 top-20"
-          (click)="editMode = false"
-        >
-          <mat-icon class="save-style">done</mat-icon>
-        </button>
-      }
-    </div>
-    <div
-      class="main-info-block d-flex align-items-start justify-content-between"
-    >
-      <div
-        class="w-49 d-flex align-items-center justify-content-center colDir bg-lightmain p-3"
-      >
-        <div class="col-8">
-          <div class="default-formField w-100" appearance="fill">
-            <input
-              class="default-input"
-              matInput
-              [formControlName]="'firstName'"
-              required
-            />
-            <label class="default-label"
-              >{{ "Name" | translate }}
-              @if (employeeFrom.get("firstName").hasError("required")) {
-                <span class="position-absolute">*</span>
-              }
-            </label>
-            @if (employeeFrom.get("firstName").hasError("required")) {
-              <div class="default-input-error-message">
-                Name is <strong>required</strong>
-              </div>
-            }
-          </div>
-        </div>
-        <div class="col-8">
-          <div class="default-formField w-100" appearance="fill">
-            <input
-              class="default-input"
-              matInput
-              [formControlName]="'surName'"
-              required
-            />
-            <label class="default-label"
-              >{{ "Surname" | translate }}
-              @if (employeeFrom.get("surName").hasError("required")) {
-                <span class="position-absolute">*</span>
-              }
-            </label>
-            @if (employeeFrom.get("surName").hasError("required")) {
-              <div class="default-input-error-message">
-                Surname is <strong>required</strong>
-              </div>
-            }
-          </div>
-        </div>
-        <div class="col-8">
-          <!-- <div class="default-formField w-100" appearance="fill">
-                      <input class="default-input" matInput [formControlName]="'startDate'" required />
-                      <label class="default-label">{{ "Start date" | translate }}</label>
-                      <div class="default-input-error-message" *ngIf="employeeFrom.get('startDate').hasError('required')">
-                        Start date is <strong>required</strong>
-                      </div>
-                    </div> -->
-          <mat-form-field
-            class="startDateForm w-100"
-            [class.invalid]="employeeFrom.get('startDate').invalid"
-          >
-            <mat-label>Start date</mat-label>
-            <input
-              matInput
-              [formControlName]="'startDate'"
-              class="white"
-              [matDatepicker]="picker"
-            />
-            <mat-datepicker-toggle
-              class="white"
-              matIconSuffix
-              [for]="picker"
-            ></mat-datepicker-toggle>
-            <mat-datepicker class="white" #picker></mat-datepicker>
-            @if (
-              employeeFrom.get("startDate").hasError("matStartDateInvalid")
-            ) {
-              <mat-error>Invalid start date</mat-error>
-            }
-          </mat-form-field>
-        </div>
-        <div class="col-8 position-relative">
-          <mat-form-field class="edit-info position-relative">
-            <mat-label>Department</mat-label>
-            <mat-select class="h-100" [formControlName]="'department'">
-              @for (type of departments; track type) {
-                <mat-option [value]="type">
-                  {{ type.name }}
-                </mat-option>
-              }
-            </mat-select>
-          </mat-form-field>
-          @if (employeeFrom.get("department").hasError("required")) {
-            <mat-error class="position-absolute">
-              Department is <strong>required</strong>
-            </mat-error>
           }
-        </div>
-        @if (employeeFrom.get("department").value?.id === 6) {
-          <div class="col-8 position-relative">
-            <mat-form-field class="edit-info position-relative">
-              <mat-label>Sub Department</mat-label>
-              <mat-select class="h-100" [formControlName]="'subDepartment'">
-                @for (type of subDepartments; track type) {
-                  <mat-option [value]="type">
-                    {{ type.name }}
-                  </mat-option>
-                }
-              </mat-select>
-            </mat-form-field>
-            @if (employeeFrom.get("subDepartment").hasError("required")) {
-              <mat-error class="position-absolute">
-                Sub Department is <strong>required</strong>
-              </mat-error>
-            }
-          </div>
         }
-        <div class="col-8">
-          <div class="default-formField w-100" appearance="fill">
-            <input
-              class="default-input"
-              matInput
-              [formControlName]="'projectName'"
-              required
-            />
-            <label class="default-label"
-              >{{ "Project name" | translate }}
-              @if (employeeFrom.get("projectName").hasError("required")) {
-                <span class="position-absolute">*</span>
-              }
-            </label>
-            @if (employeeFrom.get("projectName").hasError("required")) {
-              <div class="default-input-error-message">
-                Project name is <strong>required</strong>
-              </div>
-            }
-          </div>
-        </div>
-        <div class="col-8 position-relative">
-          <mat-form-field class="edit-info position-relative">
-            <mat-label>Position</mat-label>
-            <mat-select class="h-100" [formControlName]="'position'">
-              @for (type of positions; track type) {
-                <mat-option [value]="type">
-                  {{ type.name }}
-                </mat-option>
-              }
-            </mat-select>
-          </mat-form-field>
-          @if (employeeFrom.get("position").hasError("required")) {
-            <mat-error class="position-absolute">
-              Position is <strong>required</strong>
-            </mat-error>
-          }
-        </div>
       </div>
-      <div
-        class="w-49 d-flex align-items-center justify-content-center colDir bg-lightmain p-3"
-      >
-        @if (employeeFrom.get("position").value) {
-          <div class="col-8 position-relative">
-            <mat-form-field class="edit-info position-relative">
-              <mat-label>Level</mat-label>
-              <mat-select class="h-100" [formControlName]="'level'">
-                @for (type of levels; track type) {
-                  <mat-option [value]="type">
-                    {{ type.name }}
-                  </mat-option>
-                }
-              </mat-select>
-            </mat-form-field>
-            @if (employeeFrom.get("level").hasError("required")) {
-              <mat-error class="position-absolute">
-                Level is <strong>required</strong>
-              </mat-error>
-            }
-          </div>
-        }
-        <div class="col-8 position-relative">
-          <mat-form-field class="edit-info position-relative">
-            <mat-label>Unit</mat-label>
-            <mat-select class="h-100" [formControlName]="'unit'">
-              @for (type of units; track type) {
-                <mat-option [value]="type">
-                  {{ type.name }}
-                </mat-option>
-              }
-            </mat-select>
-          </mat-form-field>
-          @if (employeeFrom.get("unit").hasError("required")) {
-            <mat-error class="position-absolute">
-              Unit is <strong>required</strong>
-            </mat-error>
-          }
-        </div>
-        <div class="col-8">
-          <div class="default-formField w-100" appearance="fill">
-            <input
-              class="default-input"
-              matInput
-              [formControlName]="'hr'"
-              required
-            />
-            <label class="default-label"
-              >{{ "HR" | translate }}
-              @if (employeeFrom.get("hr").hasError("required")) {
-                <span class="position-absolute">*</span>
-              }
-            </label>
-            @if (employeeFrom.get("hr").hasError("required")) {
-              <div class="default-input-error-message">
-                HR is <strong>required</strong>
-              </div>
-            }
-          </div>
-        </div>
-        <div class="col-8 position-relative">
-          <mat-form-field class="edit-info position-relative">
-            <mat-label>Country</mat-label>
-            <mat-select class="h-100" [formControlName]="'country'">
-              @for (type of countries; track type) {
-                <mat-option [value]="type">
-                  {{ type.name }}
-                </mat-option>
-              }
-            </mat-select>
-          </mat-form-field>
-          @if (employeeFrom.get("country").hasError("required")) {
-            <mat-error class="position-absolute">
-              Country is <strong>required</strong>
-            </mat-error>
-          }
-        </div>
-        <div class="col-8">
-          <div class="default-formField w-100" appearance="fill">
-            <input
-              class="default-input"
-              matInput
-              [formControlName]="'city'"
-              required
-            />
-            <label class="default-label"
-              >{{ "City" | translate }}
-              @if (employeeFrom.get("city").hasError("required")) {
-                <span class="position-absolute">*</span>
-              }
-            </label>
-            @if (employeeFrom.get("city").hasError("required")) {
-              <div class="default-input-error-message">
-                City is <strong>required</strong>
-              </div>
-            }
-          </div>
-        </div>
-        <div class="col-8">
-          <div class="default-formField w-100" appearance="fill">
-            <input
-              class="default-input"
-              matInput
-              [formControlName]="'phoneNumber'"
-              required
-            />
-            <label class="default-label"
-              >{{ "Phone number" | translate }}
-              @if (employeeFrom.get("phoneNumber").hasError("required")) {
-                <span class="position-absolute">*</span>
-              }
-            </label>
-            @if (employeeFrom.get("phoneNumber").hasError("required")) {
-              <div class="default-input-error-message">
-                Phone number is <strong>required</strong>
-              </div>
-            }
-          </div>
-        </div>
-        <div class="col-8">
-          <div class="default-formField w-100" appearance="fill">
-            <input
-              class="default-input"
-              matInput
-              [formControlName]="'workEmail'"
-              required
-            />
-            <label class="default-label"
-              >{{ "Work email" | translate }}
-              @if (employeeFrom.get("workEmail").hasError("required")) {
-                <span class="position-absolute">*</span>
-              }
-            </label>
-            @if (employeeFrom.get("workEmail").hasError("required")) {
-              <div class="default-input-error-message">
-                Work email is <strong>required</strong>
-              </div>
-            }
-            @if (employeeFrom.get("workEmail").hasError("email")) {
-              <div class="default-input-error-message">
-                Work email is <strong>not valid</strong>
-              </div>
-            }
-          </div>
-        </div>
-      </div>
-    </div>
-  </ng-container>
-} @else {
-  <div
-    class="additional-info-block d-flex align-items-center justify-content-center position-relative"
-  >
-    <div class="user-icon">
-      <img src="../../../../assets/img/dev-company-logo.jpeg" alt="" />
-    </div>
-    <div class="w-100 d-flex align-items-center justify-content-between mt-30">
-      <div class="w-100 d-flex position-relative align-items-center colDir">
-        <div class="w-100 whitegray data-label">Status</div>
-        <div class="w-100 data-value">Current</div>
-      </div>
-      <div class="w-100 d-flex position-relative align-items-center colDir">
-        <div class="w-100 whitegray data-label">
-          {{ getValueFromForm("status", "name") }}
-        </div>
-        <div class="w-100 data-value">
-          {{ getValueFromForm("employmentType", "name") }}
-        </div>
-      </div>
-    </div>
-    @if (!hideActionButton) {
-      <button
-        class="short-info-edit d-flex align-items-center cursor-pointer position-absolute right-20 top-20"
-        (click)="editMode = true"
-      >
-        <mat-icon>border_color</mat-icon>
-      </button>
-    }
-  </div>
-  <div
-    class="main-info-block d-flex align-items-center justify-content-between"
-  >
-    <div class="w-49 align-items-center justify-content-center colDir">
-      <div
-        class="d-flex align-items-center w-100 position-relative mt-10 mb-10"
-      >
-        <div class="w-100 whitegray data-label bg-lightmain">Name</div>
-        <div class="w-100 data-value">{{ getValueFromForm("firstName") }}</div>
-      </div>
-      <div
-        class="d-flex align-items-center w-100 position-relative mt-10 mb-10"
-      >
-        <div class="w-100 whitegray data-label bg-lightmain">Surname</div>
-        <div class="w-100 data-value">{{ getValueFromForm("surName") }}</div>
-      </div>
-      <div
-        class="d-flex align-items-center w-100 position-relative mt-10 mb-10"
-      >
-        <div class="w-100 whitegray data-label bg-lightmain">Start date</div>
-        <div class="w-100 data-value">
-          {{ getValueFromForm("startDate") | date: "dd.MM.yyyy" }}
-        </div>
-      </div>
-      <div
-        class="d-flex align-items-center w-100 position-relative mt-10 mb-10"
-      >
-        <div class="w-100 whitegray data-label bg-lightmain">Department</div>
-        <div class="w-100 data-value">
-          {{ getValueFromForm("department", "name") }}
-        </div>
-      </div>
-      <div
-        class="d-flex align-items-center w-100 position-relative mt-10 mb-10"
-      >
-        <div class="w-100 whitegray data-label bg-lightmain">Project name</div>
-        <div class="w-100 data-value">
-          {{ getValueFromForm("projectName") }}
-        </div>
-      </div>
-      <div
-        class="d-flex align-items-center w-100 position-relative mt-10 mb-10"
-      >
-        <div class="w-100 whitegray data-label bg-lightmain">Unit</div>
-        <div class="w-100 data-value data-label">
-          {{ getValueFromForm("unit", "name") }}
-        </div>
-      </div>
-    </div>
-    <div class="w-49 align-items-center justify-content-center colDir">
-      <div
-        class="d-flex align-items-center w-100 position-relative mt-10 mb-10"
-      >
-        <div class="w-100 whitegray data-label bg-lightmain">HR</div>
-        <div class="w-100 data-value">{{ getValueFromForm("hr") }}</div>
-      </div>
-      <div
-        class="d-flex align-items-center w-100 position-relative mt-10 mb-10"
-      >
-        <div class="w-100 whitegray data-label bg-lightmain">Position</div>
-        <div class="w-100 data-value">
-          {{ getValueFromForm("position", "name") }}
-        </div>
-      </div>
-      <div
-        class="d-flex align-items-center w-100 position-relative mt-10 mb-10"
-      >
-        <div class="w-100 whitegray data-label bg-lightmain">Level</div>
-        <div class="w-100 data-value">
-          {{ getValueFromForm("level", "name") }}
-        </div>
-      </div>
-      <div
-        class="d-flex align-items-center w-100 position-relative mt-10 mb-10"
-      >
-        <div class="w-100 whitegray data-label bg-lightmain">Country</div>
-        <div class="w-100 data-value">
-          {{ getValueFromForm("country", "name") }}
-        </div>
-      </div>
-      <div
-        class="d-flex align-items-center w-100 position-relative mt-10 mb-10"
-      >
-        <div class="w-100 whitegray data-label bg-lightmain">City</div>
-        <div class="w-100 data-value">{{ getValueFromForm("city") }}</div>
-      </div>
-      <div
-        class="d-flex align-items-center w-100 position-relative mt-10 mb-10"
-      >
-        <div class="w-100 whitegray data-label bg-lightmain">Phone number</div>
-        <div class="w-100 data-value">
-          {{ getValueFromForm("phoneNumber") }}
-        </div>
-      </div>
-      <div
-        class="d-flex align-items-center w-100 position-relative mt-10 mb-10"
-      >
-        <div class="w-100 whitegray data-label bg-lightmain">Work Email</div>
-        <div class="w-100 data-value">{{ getValueFromForm("workEmail") }}</div>
-      </div>
-    </div>
-  </div>
-}
+    </section>
+  }
+</form>

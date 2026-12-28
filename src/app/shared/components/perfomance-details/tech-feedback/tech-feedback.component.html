@@ -1,152 +1,64 @@
-<div class="w-60 position-relative">
-  @if (feedback?.file?.data) {
-    <video controls class="w-100" id="video-tag" #videoPlayer>
-      <source id="video-source" [src]="feedback?.file?.data" type="video/mp4" />
-      Your browser does not support the video tag.
-    </video>
-    @if (isAllowToChange) {
-      <div
-        class="actions d-flex align-items-center justify-content-between position-absolute top-20 right-17"
-      >
+<section class="panel">
+  <h2>Interview</h2>
+  <app-file-field
+    title="Upload the interview video"
+    [kinds]="['video']"
+    [canEdit]="canEdit"
+    [data]="feedback.fileData"
+    (dataChange)="fileChange.emit($event)"
+  ></app-file-field>
+  <h2>Skill assessment</h2>
+  @for (score of feedback.scores; track score) {
+    <div class="score">
+      <app-ui-progress
+        [title]="score.name"
+        [totalValue]="100"
+        [progressValue]="score.value"
+      ></app-ui-progress>
+      @if (canEdit) {
         <button
-          class="remove d-flex align-items-center justify-content-center p-1 cursor-pointer"
-          (click)="removeFile()"
+          type="button"
+          class="icon-btn"
+          [attr.aria-label]="'Remove ' + score.name"
+          (click)="onRemoveScore(score)"
         >
           <mat-icon>close</mat-icon>
         </button>
-      </div>
-    }
+      }
+    </div>
+  } @empty {
+    <p class="muted">No scores yet</p>
   }
-  @if (!feedback?.file?.data) {
-    <div
-      class="uploading-file d-flex colDir align-items-center justify-content-around w-100"
-    >
-      <mat-icon class="cloud_upload"> movie </mat-icon>
-      <div class="title">
-        <p>{{ "Please upload the video with interviews" | translate }}</p>
-      </div>
-      <input type="file" (change)="onGetInterviewFile($event, feedback)" />
-      <div
-        class="upload-immitation d-flex align-items-center justify-content-center"
-      >
-        <button class="upload-button">
-          {{ "Browse the file" | translate }}
+  @if (canEdit) {
+    @if (isAddingScore) {
+      <app-option-form
+        label="Skill"
+        [withScore]="true"
+        [options]="scoreOptions"
+        [taken]="scoreNames"
+        [create]="createOption"
+        (added)="onAddScore($event)"
+        (cancelled)="isAddingScore = false"
+      ></app-option-form>
+    } @else {
+      <div class="card-actions">
+        <button type="button" class="btn" (click)="isAddingScore = true">
+          <mat-icon>add</mat-icon>Add a score
         </button>
       </div>
-    </div>
-  }
-
-  <div class="w-100">
-    <div class="header d-flex align-items-center justify-content-between mt-20">
-      <h3>Skill assessment</h3>
-
-      @if (isAllowToChange) {
-        <div class="actions d-flex align-items-center justify-content-between">
-          <button
-            class="add d-flex align-items-center justify-content-center p-1 cursor-pointer position-relative"
-            (click)="isAddScoreAvailable = true"
-          >
-            <mat-icon> add </mat-icon>
-          </button>
-        </div>
-      }
-    </div>
-
-    @if (isAddScoreAvailable) {
-      <div
-        class="add-score w-100 d-flex align-items-center justify-content-between bg-white p-3 mb-20"
-        [formGroup]="addScoreForm"
-      >
-        <app-ui-autocomplete
-          class="w-50"
-          [formControlName]="'type'"
-          [options]="addScoreOptions"
-          [title]="'Add score'"
-        >
-        </app-ui-autocomplete>
-        <mat-form-field class="">
-          <mat-label>Your score from 0 to 100</mat-label>
-          <input
-            type="text"
-            [formControlName]="'value'"
-            min="0"
-            max="100"
-            placeholder="Write score for this skill"
-            matInput
-          />
-          @if (addScoreForm.get("value").hasError("required")) {
-            <mat-error> Please choose an option </mat-error>
-          }
-          @if (
-            addScoreForm.get("value").hasError("min") &&
-            !addScoreForm.get("value").hasError("required")
-          ) {
-            <mat-error> Min value = 0 </mat-error>
-          }
-          @if (
-            addScoreForm.get("value").hasError("max") &&
-            !addScoreForm.get("value").hasError("required")
-          ) {
-            <mat-error> Max value = 100 </mat-error>
-          }
-        </mat-form-field>
-        <div class="actions d-flex align-items-center justify-content-between">
-          <button
-            class="add d-flex align-items-center justify-content-center p-2 cursor-pointer position-relative ml-1 mr-1 bg-orange"
-            (click)="onAddScore(feedback)"
-          >
-            <mat-icon> add </mat-icon>
-          </button>
-          <button
-            class="remove d-flex align-items-center justify-content-center p-2 cursor-pointer position-relative ml-1 mr-1 bg-orange"
-            (click)="isAddScoreAvailable = false"
-          >
-            <mat-icon> close </mat-icon>
-          </button>
-        </div>
-      </div>
     }
-
-    <div class="w-100 d-flex colDir align-items-center">
-      @for (score of feedback?.scores; track score) {
-        <div
-          class="add-score w-100 d-flex align-items-center justify-content-between bg-white pl-3 pr-3 pb-3 mb-20"
-        >
-          <app-ui-progress
-            class="w-99"
-            [title]="score?.name"
-            [totalValue]="100"
-            [progressValue]="score?.value"
-          ></app-ui-progress>
-        </div>
-      }
-    </div>
-  </div>
-</div>
-
-<div class="w-30 h-80 bg-lightmain border-radius-5 box-shadow">
-  <div class="header d-flex align-items-center">
-    <h3 class="white">Text feedback</h3>
-  </div>
-  @if (!feedback?.textFeedback) {
-    <ckeditor
-      class="w-100 description p-4"
-      [editor]="editor"
-      [data]="feedback?.textFeedback"
-      (change)="onChange($event)"
-    >
-    </ckeditor>
   }
-  <div
-    class="text-feedback cursor-pointer mt-20 white"
-    [ngClass]="{
-      visible: feedback?.textFeedback,
-      isEmpty: false,
-    }"
-    [matTooltip]="'Click here for edit the Text Feedback' | translate"
-    [matTooltipPosition]="'above'"
-    matTooltipClass="mat-custom-tooltip"
-    matTooltipClass="mat-custom-tooltip"
-    [innerHTML]="feedback?.textFeedback"
-  ></div>
-</div>
+</section>
+<section class="panel">
+  <h2>Text feedback</h2>
+  @if (canEdit) {
+    <app-rich-text
+      [initialText]="decode(feedback.textFeedback)"
+      (textChange)="feedback.textFeedback = $event"
+    ></app-rich-text>
+  } @else if (feedback.textFeedback) {
+    <div class="rich-text" [innerHTML]="decode(feedback.textFeedback)"></div>
+  } @else {
+    <p class="muted">No text feedback</p>
+  }
+</section>

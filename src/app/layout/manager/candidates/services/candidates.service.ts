@@ -1,115 +1,57 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
-import { MatDialog } from '@angular/material/dialog';
-import { BehaviorSubject, Observable } from 'rxjs';
-import { ConfirmationModalComponent } from 'src/app/shared/components/modals/confirmation-modal/confirmation-modal.component';
+import { Observable } from 'rxjs';
+import { IRequest } from 'src/app/shared/interfaces/common/common.interface';
 
 @Injectable({
   providedIn: 'root',
 })
 export class CandidatesService {
-  private vacancyIdBS = new BehaviorSubject<string>('');
-  vacancyId$ = this.vacancyIdBS.asObservable();
+  constructor(private http: HttpClient) {}
 
-  constructor(
-    private http: HttpClient,
-    private dialog: MatDialog,
-  ) {}
-
-  setVacancyId(id: string) {
-    this.vacancyIdBS.next(id);
+  getAllScoreOptions(): Observable<IRequest> {
+    return this.http.get<IRequest>('/api/v1/options/score');
   }
 
-  get getVacancyIdBSValue(): string {
-    return this.vacancyIdBS.value;
+  getAllStageOptions(): Observable<IRequest> {
+    return this.http.get<IRequest>('/api/v1/options/stage');
   }
 
-  getAllScoreOptions(): Observable<any> {
-    return this.http.get('/api/v1/options/score');
+  createScoreOption(body): Observable<IRequest> {
+    return this.http.post<IRequest>('/api/v1/options/score', body);
   }
 
-  getAllStageOptions(): Observable<any> {
-    return this.http.get('/api/v1/options/stage');
+  createStageOption(body): Observable<IRequest> {
+    return this.http.post<IRequest>('/api/v1/options/stage', body);
   }
 
-  createScoreOption(body): Observable<any> {
-    return this.http.post('/api/v1/options/score', body);
+  getAllCandidates(): Observable<IRequest> {
+    return this.http.get<IRequest>('/api/v1/candidates');
   }
 
-  createStageOption(body): Observable<any> {
-    return this.http.post('/api/v1/options/stage', body);
+  getCandidate(id: string, type: 'form' | 'stages'): Observable<IRequest> {
+    return this.http.get<IRequest>(`/api/v1/candidates/${id}`, {
+      params: { type },
+    });
   }
 
-  deleteScoreOption(id: string): Observable<any> {
-    return this.http.delete(`/api/v1/options/score/${id}`);
+  createCandidate(body: FormData): Observable<IRequest> {
+    return this.http.post<IRequest>('/api/v1/candidates', body);
   }
 
-  deleteStageOption(id: string): Observable<any> {
-    return this.http.delete(`/api/v1/options/stage/${id}`);
+  updateCandidate(id: string, body: FormData): Observable<IRequest> {
+    return this.http.patch<IRequest>(`/api/v1/candidates/${id}`, body);
   }
 
-  getAllCandidates(): Observable<any> {
-    return this.http.get('/api/v1/candidates');
+  /** Puts the candidates on a vacancy. */
+  updateAllCandidates(vacancyId: string, body): Observable<IRequest> {
+    return this.http.patch<IRequest>('/api/v1/candidates', {
+      vacancyId,
+      ...body,
+    });
   }
 
-  createCandidate(body): Observable<any> {
-    return this.http.post('/api/v1/candidates', body);
-  }
-
-  getCandidate(id: string, query?: string): Observable<any> {
-    let url = '';
-    if (query) {
-      url += `?type=${query}`;
-    }
-    return this.http.get(`/api/v1/candidates/${id}${url}`);
-  }
-
-  deleteCandidate(id: string): Observable<any> {
+  deleteCandidate(id: string) {
     return this.http.delete(`/api/v1/candidates/${id}`);
-  }
-
-  updateCandidate(id: string, body): Observable<any> {
-    return this.http.patch(`/api/v1/candidates/${id}`, body);
-  }
-
-  updateAllCandidates(id: string, body): Observable<any> {
-    return this.http.patch(`/api/v1/candidates`, { vacancyId: id, ...body });
-  }
-
-  onDelete(message?) {
-    this.dialog.closeAll();
-    return this.dialog
-      .open(ConfirmationModalComponent, {
-        width: '40vw',
-        height: '300px',
-        position: {
-          left: 'calc(50% - 15vw)',
-        },
-        panelClass: 'confirmation-modal',
-        data: {
-          text: message || 'Are you sure you want to delete this candidate?',
-          title: 'Confirmation',
-        },
-      })
-      .afterClosed();
-  }
-
-  openErrorModal(message) {
-    this.dialog.closeAll();
-    return this.dialog
-      .open(ConfirmationModalComponent, {
-        width: '40vw',
-        height: '300px',
-        position: {
-          left: 'calc(50% - 15vw)',
-        },
-        panelClass: 'confirmation-modal',
-        data: {
-          text: message,
-          title: 'Error',
-          withoutButtonCancel: true,
-        },
-      })
-      .afterClosed();
   }
 }

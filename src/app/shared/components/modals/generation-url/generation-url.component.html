@@ -1,17 +1,27 @@
-<div
-  class="header d-flex align-items-center justify-content-center position-relative"
->
-  <h3>Generation Url</h3>
-  <div class="position-absolute right-5 top-5 cursor-pointer">
-    <mat-icon (click)="onClose()">close</mat-icon>
-  </div>
-</div>
-
-<div class="url-container d-flex align-items-center justify-content-around">
-  <div class="url-block d-flex align-items-center justify-content-center">
-    <p class="white">{{ url }}</p>
-  </div>
-  <button class="cursor-pointer" [cdkCopyToClipboard]="url">
-    <mat-icon>content_copy</mat-icon>
+<h2 mat-dialog-title>Invite link</h2>
+<mat-dialog-content>
+  <p>
+    Send this link to the manager so that they can choose a password. It works
+    once, until {{ data.expiresAt | date: "d MMMM, HH:mm" }}.
+  </p>
+  <input
+    class="copy-field"
+    readonly
+    aria-label="Invite link"
+    #link
+    [value]="url"
+    (focus)="link.select()"
+  />
+</mat-dialog-content>
+<mat-dialog-actions align="end">
+  <button type="button" class="btn" mat-dialog-close>Close</button>
+  <button
+    type="button"
+    class="btn btn-main"
+    [cdkCopyToClipboard]="url"
+    (cdkCopyToClipboardCopied)="isCopy = $event"
+  >
+    <mat-icon>{{ isCopy ? "done" : "content_copy" }}</mat-icon>
+    {{ isCopy ? "Copied" : "Copy link" }}
   </button>
-</div>
+</mat-dialog-actions>

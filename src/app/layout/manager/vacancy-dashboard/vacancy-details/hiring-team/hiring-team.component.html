@@ -1,17 +1,15 @@
-<div class="tab-container">
-  <div class="hiring-team-body d-flex align-items-start justify-content-start">
-    @for (item of hiringTeam; track item) {
-      <app-person-card
-        [person]="item"
-        (triggerEvent)="onTriggerEvent($event)"
-      ></app-person-card>
-    }
-    <div class="card" (click)="onAddMember()">
-      <mat-icon
-        class="font-size-160 w-100 h-100 d-flex align-items-center justify-content-center white"
-      >
-        add
-      </mat-icon>
-    </div>
-  </div>
+<div class="toolbar">
+  <button type="button" class="btn btn-main" (click)="onAddMember()">
+    <mat-icon>add</mat-icon>Add a manager
+  </button>
+</div>
+<div class="card-grid">
+  @for (item of hiringTeam; track item.id) {
+    <app-person-card
+      [person]="item"
+      (triggerEvent)="onTriggerEvent($event)"
+    ></app-person-card>
+  } @empty {
+    <p class="empty">Nobody is in this team yet</p>
+  }
 </div>

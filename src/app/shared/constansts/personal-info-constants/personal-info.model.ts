@@ -2,8 +2,8 @@ import { ICommon } from '../../interfaces/common/common.interface';
 import { IPosition } from '../../interfaces/personal-info-interfaces/position.interface';
 
 export const employmentTypes: Array<ICommon> = [
-  { name: 'Constractor Full-Time', id: 0 },
-  { name: 'Constractor Part-Time', id: 1 },
+  { name: 'Contractor Full-Time', id: 0 },
+  { name: 'Contractor Part-Time', id: 1 },
   { name: 'Consultant', id: 2 },
 ];
 

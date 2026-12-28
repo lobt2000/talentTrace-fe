@@ -1,6 +1,5 @@
 import { Component, OnInit } from '@angular/core';
 import { MatDialog } from '@angular/material/dialog';
-import { ActivatedRoute } from '@angular/router';
 import { BreadcrumbsService } from 'src/app/service/breadcrumbs.service';
 import { PermissionService } from 'src/app/service/permission.service';
 import { PermissionsModalComponent } from 'src/app/shared/components/modals/permissions-modal/permissions-modal.component';
@@ -51,57 +50,33 @@ export class AdditionByUploadingComponent implements OnInit {
       id: 1,
     },
   ];
-  defaultQueryParams = {
-    actionType: 'creation',
-    creationType: 'uploading',
-    id: null,
-  };
   constructor(
     private breadcrumbsService: BreadcrumbsService,
-    private route: ActivatedRoute,
     private permissionService: PermissionService,
-    private _dialog: MatDialog,
-    private dialogRef: MatDialog,
+    private dialog: MatDialog,
   ) {}
 
   ngOnInit(): void {
-    this.defaultQueryParams = {
-      actionType: this.route.snapshot.queryParams['actionType'] || 'creation',
-      creationType: this.route.snapshot.queryParams['type'],
-      id: this.route.snapshot.queryParams['id'],
-    };
-
-    this.breadcrumbsService.addBreadcrumbs({
-      label:
-        this.defaultQueryParams.actionType.charAt(0).toUpperCase() +
-        this.defaultQueryParams.actionType.slice(1),
-      value: this.defaultQueryParams.actionType,
-    });
+    this.breadcrumbsService.setTrail({ label: 'Import', value: 'import' });
   }
 
   openPermissionsModal(elem) {
-    console.log(elem);
-
-    this.dialogRef.closeAll();
-    this._dialog
+    this.dialog
       .open(PermissionsModalComponent, {
-        width: '60vw',
-        height: '600px',
-        position: {
-          left: 'calc(50% - 20vw)',
-        },
+        width: '720px',
+        maxWidth: '94vw',
         data: {
           permissions: elem.permission,
         },
       })
       .afterClosed()
       .subscribe((res) => {
-        const permissions = this.permissionService.getCorrectPermissions(res);
+        const permissions =
+          res && this.permissionService.getCorrectPermissions(res);
+        if (!permissions) return;
         this.parsedDataArray.find(
           (manager) => manager.id === elem.id,
-        ).permission = Object.values(permissions).length
-          ? permissions
-          : elem.permission;
+        ).permission = permissions;
       });
   }
 }

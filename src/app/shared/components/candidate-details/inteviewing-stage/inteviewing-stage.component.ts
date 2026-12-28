@@ -1,308 +1,152 @@
-import {
-  Component,
-  Input,
-  OnDestroy,
-  OnInit,
-  ViewChild,
-  EventEmitter,
-  Output,
-  OnChanges,
-} from '@angular/core';
-import { CommentsComponent } from '../../comments/comments.component';
-import { MatIconModule } from '@angular/material/icon';
-import { UiDerfaultAccordionComponent } from '../../ui/ui-derfault-accordion/ui-derfault-accordion.component';
-import { TranslateModule } from '@ngx-translate/core';
-import { UiProgressComponent } from '../../ui/ui-progress/ui-progress.component';
-import { UiAutocompleteComponent } from '../../ui/ui-autocomplete/ui-autocomplete.component';
-import {
-  FormBuilder,
-  FormControl,
-  FormsModule,
-  ReactiveFormsModule,
-  Validators,
-} from '@angular/forms';
+import { Component, Input, OnInit } from '@angular/core';
+import { FormsModule } from '@angular/forms';
+import { MatExpansionModule } from '@angular/material/expansion';
 import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatInputModule } from '@angular/material/input';
-import { CandidatesService } from 'src/app/layout/manager/candidates/services/candidates.service';
-import {
-  Subject,
-  filter,
-  forkJoin,
-  of,
-  skipUntil,
-  takeUntil,
-  takeWhile,
-} from 'rxjs';
-import { LoadingService } from 'src/app/service/loading.service';
-import { MatDialog } from '@angular/material/dialog';
-import { ConfirmationModalComponent } from '../../modals/confirmation-modal/confirmation-modal.component';
+import { MatIconModule } from '@angular/material/icon';
 import { MatSelectModule } from '@angular/material/select';
-import { ActivatedRoute } from '@angular/router';
-import { PermissionService } from 'src/app/service/permission.service';
+import { forkJoin } from 'rxjs';
+import { CandidatesService } from 'src/app/layout/manager/candidates/services/candidates.service';
+import { DialogService } from 'src/app/service/dialog.service';
+import { SessionService } from 'src/app/service/session.service';
+import { averageScore } from 'src/app/shared/utils/scores';
+import { CommentsComponent } from '../../comments/comments.component';
+import { FileFieldComponent } from '../../file-field/file-field.component';
+import {
+  IOption,
+  OptionFormComponent,
+} from '../../option-form/option-form.component';
+import { UiProgressComponent } from '../../ui/ui-progress/ui-progress.component';
 
+/** The interview stages a candidate went through for each vacancy. */
 @Component({
   selector: 'app-inteviewing-stage',
   templateUrl: './inteviewing-stage.component.html',
   styleUrls: ['./inteviewing-stage.component.scss'],
   imports: [
-    CommentsComponent,
-    MatIconModule,
-    UiDerfaultAccordionComponent,
-    TranslateModule,
-    UiProgressComponent,
-    UiAutocompleteComponent,
     FormsModule,
-    ReactiveFormsModule,
-    MatInputModule,
+    MatExpansionModule,
     MatFormFieldModule,
+    MatIconModule,
     MatSelectModule,
+    CommentsComponent,
+    FileFieldComponent,
+    OptionFormComponent,
+    UiProgressComponent,
   ],
 })
-export class InteviewingStageComponent implements OnInit, OnDestroy, OnChanges {
-  @ViewChild('videoPlayer') videoplayer: any;
-  @Input() stages: any[] = [];
-  @Input() vacanciesIds: any[] = [];
-  @Output() updateStages: EventEmitter<Array<any>> = new EventEmitter();
-  addStageOptions: Array<any> = [];
-  addScoreOptions: Array<any> = [];
+export class InteviewingStageComponent implements OnInit {
+  @Input() id: string;
+  @Input() vacancies: any[] = [];
+  /** The vacancy to start with. */
+  @Input() vacancyId?: string;
 
-  isAddStageAvailable: boolean = false;
-  isAddScoreAvailable: number = null;
-  isAvailableStageAdding: boolean = true;
-
-  addStageForm = new FormControl('', [Validators.required]);
-  addScoreForm = this.fb.group({
-    type: this.fb.control('', [Validators.required]),
-    value: this.fb.control('', [
-      Validators.required,
-      Validators.min(0),
-      Validators.max(100),
-    ]),
-  });
-  private destroy$ = new Subject();
-  videoSource;
-
-  vacancyForm = new FormControl(null, [Validators.required]);
+  stages: any[] = [];
+  stageOptions: IOption[] = [];
+  scoreOptions: IOption[] = [];
+  isAddingStage = false;
+  /** The stage that a score is being added to. */
+  scoredStage: any = null;
+  hasChanges = false;
 
   constructor(
-    private fb: FormBuilder,
     private candidatesService: CandidatesService,
-    private permissionService: PermissionService,
-    private loadingService: LoadingService,
-    private dialog: MatDialog,
-    private route: ActivatedRoute,
+    private dialogs: DialogService,
+    private session: SessionService,
   ) {}
 
   ngOnInit(): void {
-    this.vacancyForm.valueChanges
-      .pipe(takeUntil(this.destroy$))
-      .subscribe((res) => {
-        if (res) {
-          const canUpdateInterviewStage =
-            this.permissionService.canUpdateInterviewStage(res.managers);
-          this.permissionService.setCanUpdateInterviewStage(
-            canUpdateInterviewStage,
-          );
-          if (!canUpdateInterviewStage)
-            this.candidatesService
-              .openErrorModal('You are not in hiring team')
-              .subscribe();
-        }
-      });
+    if (!this.vacancies.some(({ id }) => id === this.vacancyId))
+      this.vacancyId = this.vacancies[0]?.id;
+    this.loadOptions();
+    this.loadStages();
   }
 
-  ngOnChanges() {
-    if (this.stages) {
-      this.loadingService.setLoading(true);
-      forkJoin(
-        this.candidatesService.getAllScoreOptions(),
-        this.candidatesService.getAllStageOptions(),
-      )
-        .pipe(
-          takeUntil(this.destroy$),
-          skipUntil(of(this.loadingService.getLoadingValue === false)),
-        )
-        .subscribe((res) => {
-          this.addScoreOptions = res[0].data;
-          this.addStageOptions = res[1].data.filter(
-            (el) => !this.stages.some((item) => item.id === el.id),
-          );
-          this.loadingService.setLoading(false);
-        });
-      this.isAvailableStageAdding = true;
-    }
-    if (this.vacanciesIds?.length) {
-      const vacancyId = this.route.snapshot.queryParams['vacancyId'];
-      this.vacancyForm.patchValue(
-        vacancyId
-          ? this.vacanciesIds.find((el) => el.id === vacancyId)
-          : this.vacanciesIds[0],
-      );
-    } else {
-      this.permissionService.setCanUpdateInterviewStage(false);
-    }
-  }
-
-  onAddStage() {
-    this.addStageForm.markAsDirty();
-    if (this.addStageForm.invalid) return;
-
-    if (typeof this.addStageForm.value === 'string') {
-      let newStage = {
-        name: this.addStageForm.value,
-        type: this.addStageForm.value.toUpperCase().replace(' ', '_'),
-        vacancyId: this.vacancyForm.value?.id,
-      };
-      this.loadingService.setLoading(true);
-      this.candidatesService.createStageOption(newStage).subscribe((res) => {
-        newStage['id'] = res.data.stageOptions.id;
-        this.addStageOptions.push(res.data.stageOptions);
-        this.loadingService.setLoading(false);
-      });
-      this.stages.push({ ...newStage, scores: [], file: '' });
-    } else
-      this.stages.push({
-        ...(this.addStageForm.value as Object),
-        scores: [],
-        file: '',
-        vacancyId: this.vacancyForm.value?.id,
-      });
-
-    this.isAvailableStageAdding = false;
-    this.isAddStageAvailable = false;
-  }
-
-  onAddScore(stage) {
-    this.addScoreForm.markAsTouched();
-    if (this.addScoreForm.invalid) return;
-    if (typeof this.addScoreForm.value.type === 'string') {
-      let newScore = {
-        name: this.addScoreForm.value.type,
-        type: this.addScoreForm.value.type.toUpperCase().replace(' ', '_'),
-      };
-      this.loadingService.setLoading(true);
-      this.candidatesService.createScoreOption(newScore).subscribe((res) => {
-        newScore['id'] = res.data.scoreOptions.id;
-        this.addScoreOptions.push(res.data.scoreOptions);
-        this.loadingService.setLoading(false);
-      });
-      stage['scores'].push({
-        ...newScore,
-        value: this.addScoreForm.value.value,
-      });
-    } else
-      stage['scores'].push({
-        ...(this.addScoreForm.value.type as Object),
-        value: this.addScoreForm.value.value,
-      });
-
-    stage.averageScore = this.calculateAverageLevel(stage);
-
-    this.updateStages.emit(this.stages);
-    this.addScoreForm.reset();
-    this.isAddScoreAvailable = null;
-  }
-
-  getFileTitle(stage): string {
-    if (stage?.name?.toLowerCase()?.includes('interview')) {
-      return 'Please upload the video with interviews';
-    }
-    return 'Please upload the file';
-  }
-
-  getFileIcon(stage): string {
-    if (stage?.name?.toLowerCase()?.includes('interview')) {
-      return 'movie';
-    }
-    return 'cloud_upload';
-  }
-
-  onGetStageFile(event, stage, i) {
-    if (event.target.files && event.target.files[0]) {
-      let reader = new FileReader();
-      this.loadingService.setLoading(true);
-      reader.onload = (e) => {
-        this.videoSource = e.target.result;
-        stage['file'] = {
-          data: e.target.result,
-        };
-        this.updateStages.emit(this.stages);
-        this.loadingService.setLoading(false);
-      };
-
-      reader.readAsDataURL(event.target.files[0]);
-    }
-  }
-
-  deleteStage(stage) {
-    this.dialog
-      .open(ConfirmationModalComponent, {
-        width: '40vw',
-        height: '300px',
-        position: {
-          left: 'calc(50% - 15vw)',
-        },
-        panelClass: 'confirmation-modal',
-        data: {
-          text: 'Do you really want to delete this stage',
-          title: 'Confirmation',
-        },
-      })
-      .afterClosed()
-      .pipe(filter((res) => !!res))
-      .subscribe((res) => {
-        this.stages = this.stages.filter((el) => el.id !== stage.id);
-        this.updateStages.emit(this.stages);
-      });
-  }
-
-  addNewStage() {
-    if (!this.isAvailableStageAdding) {
-      this.dialog
-        .open(ConfirmationModalComponent, {
-          width: '40vw',
-          height: '300px',
-          position: {
-            left: 'calc(50% - 15vw)',
-          },
-          panelClass: 'confirmation-modal',
-          data: {
-            text: 'Please save stage changes after that you can add new stage!!!',
-            title: 'Error',
-            withoutButtonCancel: true,
-          },
-        })
-        .afterClosed()
-        .subscribe();
-      return;
-    }
-    this.isAddStageAvailable = true;
-  }
-
-  onGetFileType(type): boolean {
-    return type?.data?.includes('video');
-  }
-
-  calculateAverageLevel(stages) {
-    const averageLevel = stages.scores.reduce(
-      (a, b) => Number(a.value ?? 0) + Number(b.value ?? 0),
-    );
-    return (
-      (typeof averageLevel === 'number' ? averageLevel : averageLevel.value) /
-      stages.scores.length
+  /** Stages without a vacancy come from older versions of the app. */
+  get visibleStages(): any[] {
+    return this.stages.filter(
+      (stage) => !stage.vacancyId || stage.vacancyId === this.vacancyId,
     );
   }
 
-  get currUserId() {
-    return JSON.parse(localStorage.getItem('userData'))?.id;
+  /** The API refuses changes from managers outside the hiring team. */
+  get canEdit(): boolean {
+    return !!this.vacancies
+      .find(({ id }) => id === this.vacancyId)
+      ?.managers?.some(({ id }) => id === this.session.user?.id);
   }
 
-  get isAvailableUpdating() {
-    return this.permissionService.getCanUpdateInterviewStageValue;
+  names(items: { name: string }[] = []): string[] {
+    return items.map(({ name }) => name);
   }
 
-  ngOnDestroy(): void {
-    this.destroy$.next(null);
-    this.destroy$.unsubscribe();
+  createStageOption = (option: IOption) =>
+    this.candidatesService.createStageOption(option);
+  createScoreOption = (option: IOption) =>
+    this.candidatesService.createScoreOption(option);
+
+  onAddStage(option: IOption) {
+    this.stages.push({ ...option, vacancyId: this.vacancyId, scores: [] });
+    this.isAddingStage = false;
+    this.onChange();
+  }
+
+  onAddScore(score) {
+    const stage = this.scoredStage;
+    stage.scores = [...(stage.scores ?? []), score];
+    stage.averageScore = averageScore(stage.scores);
+    this.scoredStage = null;
+    this.onChange();
+  }
+
+  onRemoveScore(stage, score) {
+    stage.scores = stage.scores.filter((el) => el !== score);
+    stage.averageScore = averageScore(stage.scores);
+    this.onChange();
+  }
+
+  onChangeFile(stage, data: string | null) {
+    stage.file = data ? { data } : null;
+    this.onChange();
+  }
+
+  onDeleteStage(stage) {
+    this.dialogs
+      .confirm(`Delete the stage "${stage.name}" with its scores and file?`)
+      .subscribe(() => {
+        this.stages = this.stages.filter((el) => el !== stage);
+        this.onChange();
+      });
+  }
+
+  onSave() {
+    const body = new FormData();
+    body.append('candidate', JSON.stringify({ stages: this.stages }));
+    this.candidatesService.updateCandidate(this.id, body).subscribe(() => {
+      this.hasChanges = false;
+      this.loadOptions();
+    });
+  }
+
+  loadStages() {
+    this.candidatesService
+      .getCandidate(this.id, 'stages')
+      .subscribe(({ data }) => {
+        this.stages = data.stages;
+        this.hasChanges = false;
+      });
+  }
+
+  private onChange() {
+    this.hasChanges = true;
+  }
+
+  private loadOptions() {
+    forkJoin([
+      this.candidatesService.getAllStageOptions(),
+      this.candidatesService.getAllScoreOptions(),
+    ]).subscribe(([stages, scores]) => {
+      this.stageOptions = stages.data;
+      this.scoreOptions = scores.data;
+    });
   }
 }

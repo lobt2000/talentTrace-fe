@@ -1,89 +1,57 @@
+import { TranslatePipe } from '@ngx-translate/core';
 import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
 import {
-  AbstractControl,
-  FormsModule,
+  FormBuilder,
+  FormControl,
+  FormGroup,
   ReactiveFormsModule,
-  UntypedFormBuilder,
-  UntypedFormGroup,
-  ValidationErrors,
-  ValidatorFn,
   Validators,
 } from '@angular/forms';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatInputModule } from '@angular/material/input';
+import { RouterModule } from '@angular/router';
 import { UserType } from '../../constansts/user-type.model';
-
-import { MatStepperModule } from '@angular/material/stepper';
-import { MatIconModule } from '@angular/material/icon';
-import { MatButtonModule } from '@angular/material/button';
+import { passwordPattern, passwordsMatch } from '../../utils/password';
+import { PasswordFieldComponent } from '../password-field/password-field.component';
 
 @Component({
   selector: 'app-signUp',
   templateUrl: './signUp.component.html',
-  styleUrls: ['./signUp.component.scss'],
   imports: [
+    TranslatePipe,
     ReactiveFormsModule,
-    FormsModule,
-    MatStepperModule,
-    MatIconModule,
-    MatButtonModule,
+    MatFormFieldModule,
+    MatInputModule,
+    RouterModule,
+    PasswordFieldComponent,
   ],
 })
 export class SignUpComponent implements OnInit {
-  formEmail: UntypedFormGroup;
-  formPassword: UntypedFormGroup;
-  hidePass: boolean = true;
-  hideConfirmPass: boolean = true;
+  form: FormGroup;
   @Input() typeOfUser: string = UserType.User;
   @Output() formValue: EventEmitter<any> = new EventEmitter();
-  constructor(private fb: UntypedFormBuilder) {}
+
+  constructor(private fb: FormBuilder) {}
 
   ngOnInit(): void {
-    this.buildUserForm();
+    this.form = this.fb.group(
+      {
+        email: ['', [Validators.required, Validators.email]],
+        ...(this.typeOfUser === UserType.User && {
+          companyEmail: ['', [Validators.required, Validators.email]],
+        }),
+        password: ['', [Validators.required, passwordPattern]],
+        confirmPassword: ['', [Validators.required]],
+      },
+      { validators: passwordsMatch },
+    );
   }
 
-  buildUserForm() {
-    this.formEmail = this.fb.group({
-      email: this.fb.control('bkolodiy@gmail.com', [
-        Validators.required,
-        Validators.email,
-      ]),
-      ...(this.typeOfUser == 'user' && {
-        companyEmail: this.fb.control('adasA231@gmail.com', [
-          Validators.required,
-          Validators.email,
-        ]),
-      }),
-    });
-    this.formPassword = this.fb.group({
-      confirmPassword: this.fb.control('adasA231@dasdas', [
-        Validators.required,
-        this.confirmPassValidator(),
-        Validators.pattern(
-          '^(?=.*[a-z])(?=.*[A-Z])(?=.*\\d)(?=.*[#$@!%&|?\\/<>~""\'\';:*?])[A-Za-z\\d#$@!%&|?\\/<>~""\'\';:*?]{8,30}$',
-        ),
-      ]),
-
-      password: this.fb.control('adasA231@dasdas', [
-        Validators.required,
-        Validators.pattern(
-          '^(?=.*[a-z])(?=.*[A-Z])(?=.*\\d)(?=.*[#$@!%&|?\\/<>~""\'\';:*?])[A-Za-z\\d#$@!%&|?\\/<>~""\'\';:*?]{8,30}$',
-        ),
-      ]),
-    });
-  }
-
-  confirmPassValidator(): ValidatorFn {
-    return (control: AbstractControl): ValidationErrors | null =>
-      this.formPassword?.value?.password !== control.value
-        ? { notmatch: 'This value should be the same as password' }
-        : null;
+  getControl(name: string) {
+    return this.form.get(name) as FormControl;
   }
 
   submitForm() {
-    if (this.formPassword.valid && this.formEmail.valid) {
-      this.formValue.emit({
-        ...this.formEmail.getRawValue(),
-        ...this.formPassword.getRawValue(),
-      });
-    }
+    if (this.form.valid) this.formValue.emit(this.form.getRawValue());
   }
 }

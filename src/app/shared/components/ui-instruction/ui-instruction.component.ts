@@ -1,4 +1,4 @@
-import { Component, Input, OnInit } from '@angular/core';
+import { Component, Input } from '@angular/core';
 
 @Component({
   selector: 'app-ui-instruction',
@@ -6,9 +6,6 @@ import { Component, Input, OnInit } from '@angular/core';
   styleUrls: ['./ui-instruction.component.scss'],
   standalone: false,
 })
-export class UiInstructionComponent implements OnInit {
+export class UiInstructionComponent {
   @Input() withButtons: boolean;
-  constructor() {}
-
-  ngOnInit(): void {}
 }

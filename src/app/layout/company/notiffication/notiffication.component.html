@@ -1,50 +1,39 @@
 <app-ui-page [withBreadcrimbs]="false">
-  <ng-container pageName>{{ "Notiffications" | translate }}</ng-container>
+  <ng-container pageName>{{ "Notifications" | translate }}</ng-container>
   <ng-container pageContent>
-    <div class="notiffication-content w-100 h-100">
-      @for (notifficationObjs of notiffications; track notifficationObjs) {
-        <div class="d-flex colDir align-items-center p-3">
-          <p class="notiffication-date font-size-20 font-w-bold">
-            {{ notifficationObjs.date | date: "MM/dd/yy" }}
-          </p>
-          @for (
-            notiffication of notifficationObjs.notiffications;
-            track notiffication
-          ) {
-            <div
-              class="d-flex align-items-center justify-content-between w-100 notiffication-block mt-20 p-4 white"
+    @for (day of notiffications; track day.date) {
+      <h2 class="day">{{ day.date | date: "d MMMM yyyy" }}</h2>
+      @for (notiffication of day.notiffications; track notiffication._id) {
+        <article class="panel request">
+          <div>
+            <h3>
+              {{ getNotifficationTitle(notiffication.notifyType) }}:
+              {{ notiffication.from }}
+            </h3>
+            <p>{{ notiffication.notifyText }}</p>
+          </div>
+          @if (notiffication.active) {
+            <button
+              type="button"
+              class="btn"
+              (click)="declineNotiffiAction(notiffication)"
             >
-              <div class="w-80 h-100 d-flex colDir justify-content-between">
-                <div class="font-size-20 font-w-bold mb-10">
-                  {{ getNotifficationTitle(notiffication.notifyType) }} -
-                  {{ notiffication.from }}
-                </div>
-                <div>
-                  {{ notiffication.notifyText }}
-                </div>
-              </div>
-              @if (notiffication.active) {
-                <div
-                  class="w-20 d-flex align-items-end justify-content-between colDir"
-                >
-                  <button
-                    class="default-stepper-button btn-default-green mt-0"
-                    (click)="acceptNotiffiAction(notiffication)"
-                  >
-                    Accept
-                  </button>
-                  <button
-                    class="default-stepper-button btn-default-red"
-                    (click)="declineNotiffiAction(notiffication)"
-                  >
-                    Decline
-                  </button>
-                </div>
-              }
-            </div>
+              Decline
+            </button>
+            <button
+              type="button"
+              class="btn btn-main"
+              (click)="acceptNotiffiAction(notiffication)"
+            >
+              Review and accept
+            </button>
+          } @else {
+            <span class="muted">Closed</span>
           }
-        </div>
+        </article>
       }
-    </div>
+    } @empty {
+      <p class="empty">You have no notifications</p>
+    }
   </ng-container>
 </app-ui-page>

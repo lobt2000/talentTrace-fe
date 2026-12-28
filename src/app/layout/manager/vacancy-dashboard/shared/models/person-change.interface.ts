@@ -1,7 +1,4 @@
-import {
-  OptionType,
-  OptionTypeKeys,
-} from 'src/app/shared/constansts/optionType.model';
+import { OptionTypeKeys } from 'src/app/shared/constansts/optionType.model';
 
 export interface IPersonChange {
   type: OptionTypeKeys;

@@ -1,130 +1,74 @@
-@use "tools" as *;
+.landing-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 24px;
+  padding: 16px clamp(16px, 5vw, 64px);
+  border-bottom: 1px solid var(--line);
 
-.initial-container {
-  @include size(100%, 100vh);
-  background-color: $backgroundColor;
-  overflow-y: auto;
+  .landing-lang,
+  nav {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
 
-  .initial-header {
-    @include size(100%, 80px);
-    position: sticky;
-    top: 0;
-    left: 0%;
-    background-color: $headerColor;
-    box-shadow: 0px 0px 10px 3px gray;
-    z-index: 2;
-    color: $backgroundColor;
-
-    .additional-header {
-      position: absolute;
-      top: 71px;
-      left: -19px;
-      @include size(40%, 58px);
-      background-color: $headerColor;
-      border-radius: 0px 0px 53px 0px;
-      box-shadow: 5px 7px 10px -4px grey;
-      z-index: 3;
-      transition: all 0.6s ease-in-out;
-    }
-
-    .initial-menu {
-      @include size(100%, 100%);
-      @include flex-box(row, nowrap, space-around, center);
-      transition: all 0.3s ease-in-out;
-
-      .title {
-        color: $darkGreen;
-      }
-
-      .logo {
-        @include size(40px, 40px);
-        border-radius: 10px;
-      }
-
-      .menu-lang {
-        @include flex-box(row, nowrap, space-between, center);
-        @include size(initial, 50px);
-        min-width: 100px;
-        font-size: 19px;
-        font-weight: 600;
-        color: $darkGreen;
-
-        .lang-text:first-child {
-          margin-right: 10px;
-        }
-
-        .lang-text:last-child {
-          margin-left: 10px;
-        }
-      }
-
-      .menu-information {
-        @include size(initial, 50px);
-        min-width: 100px;
-        @include flex-box(row, nowrap, center, center);
-        padding: 5px;
-
-        a {
-          font-style: unset;
-          color: $darkGreen;
-          font-size: 19px;
-          font-weight: 600;
-          text-decoration: none;
-          transition: all 0.3s ease-in-out;
-
-          &:hover {
-            color: black;
-            font-size: 20px;
-          }
-        }
-      }
-
-      .menu-buttons {
-        @include size(initial, 35px);
-        min-width: 100px;
-        padding: 10px;
-        @include flex-box(row, nowrap, center, center);
-        font-size: 18px;
-        color: $darkGreen;
-
-        border-radius: 10px;
-        border: 1px solid $darkGreen;
-        background-color: transparent;
-        cursor: pointer;
-        transition: all 0.3s ease-in-out;
-        font-weight: 600;
-
-        &:hover {
-          background-color: $darkGreen;
-          color: $headerColor;
-          border-color: $darkGreen;
-        }
-      }
-    }
+  .landing-lang {
+    margin-left: auto;
+    color: var(--muted);
   }
 }
 
-.initial-content {
-  @include size(calc(100% - 20px), calc(100% - 20px));
-  margin: 10px;
+.landing {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: clamp(24px, 6vw, 72px) clamp(16px, 5vw, 32px);
+}
 
-  .ourProduct-section {
-    @include size(100%, 100%);
-    @include flex-box(row, nowrap, space-around, center);
+.landing-hero {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr));
+  gap: 40px;
+  align-items: center;
 
-    &__img {
-      width: 40%;
-      height: 60%;
-      border-radius: 10px;
-    }
+  h1 {
+    font-size: clamp(34px, 5vw, 56px);
+    line-height: 1.1;
+    margin-bottom: 20px;
+  }
 
-    &__text {
-      @include size(40%, 60%);
-      font-size: 18px;
-      font-weight: 600;
-      color: $headerColor;
-      text-align: center;
-      @include flex-box(row, nowrap, center, center);
-    }
+  p {
+    font-size: 18px;
+    color: var(--muted);
+    max-width: 46ch;
+  }
+
+  img {
+    width: 100%;
+    max-height: 420px;
+    object-fit: cover;
+    border-radius: var(--radius);
+  }
+}
+
+.landing-features {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 32px;
+  margin-top: 56px;
+  padding: 0;
+  list-style: none;
+
+  mat-icon {
+    color: var(--accent);
+  }
+
+  h2 {
+    font-size: 18px;
+    margin: 8px 0 4px;
+  }
+
+  p {
+    color: var(--muted);
   }
 }

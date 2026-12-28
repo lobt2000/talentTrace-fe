@@ -1,6 +1,6 @@
 import { CommonModule } from '@angular/common';
 import { Component, OnInit } from '@angular/core';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslatePipe } from '@ngx-translate/core';
 import { SharedModule } from 'src/app/shared/shared.module';
 import { NotifficationService } from './services/notiffication.service';
 import { Router } from '@angular/router';
@@ -9,21 +9,19 @@ import {
   notifficationEnum,
   notifficationEnumKeys,
 } from 'src/app/shared/constansts/notiffication.model';
-import { LoadingService } from 'src/app/service/loading.service';
 
 @Component({
   selector: 'app-notiffication',
   templateUrl: './notiffication.component.html',
   styleUrls: ['./notiffication.component.scss'],
-  imports: [CommonModule, SharedModule, TranslateModule],
+  imports: [CommonModule, SharedModule, TranslatePipe],
 })
 export class NotifficationComponent implements OnInit {
-  notiffications: Array<any>;
+  notiffications: Array<any> = [];
 
   constructor(
     private notifficationService: NotifficationService,
     private router: Router,
-    private loadingService: LoadingService,
   ) {}
 
   ngOnInit(): void {
@@ -46,12 +44,10 @@ export class NotifficationComponent implements OnInit {
   }
 
   declineNotiffiAction(notiffication) {
-    this.loadingService.setLoading(true);
     this.notifficationService
       .declineNotiffication(notiffication._id)
-      .subscribe((res) => {
+      .subscribe(() => {
         notiffication.active = false;
-        this.loadingService.setLoading(false);
       });
   }
 

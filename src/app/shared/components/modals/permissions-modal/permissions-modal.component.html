@@ -12,7 +12,10 @@
     <div class="permissions-block" [formGroupName]="'vacancies'">
       <div
         class="main-permission d-flex align-items-center justify-content-between"
+        tabindex="0"
+        role="button"
         (click)="toggleBlockPermission('vacancies', $event)"
+        (keydown.enter)="toggleBlockPermission('vacancies', $event)"
         [class.active]="isOpen.vacancies"
       >
         <mat-icon>keyboard_arrow_down</mat-icon>
@@ -108,7 +111,10 @@
     <div class="permissions-block" [formGroupName]="'members'">
       <div
         class="main-permission d-flex align-items-center justify-content-between"
+        tabindex="0"
+        role="button"
         (click)="toggleBlockPermission('members', $event)"
+        (keydown.enter)="toggleBlockPermission('members', $event)"
         [class.active]="isOpen.members"
       >
         <mat-icon>keyboard_arrow_down</mat-icon>

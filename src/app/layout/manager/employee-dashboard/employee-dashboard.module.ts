@@ -1,27 +1,17 @@
 import { NgModule } from '@angular/core';
-import { CommonModule } from '@angular/common';
-import { FormsModule, ReactiveFormsModule } from '@angular/forms';
-import {
-  provideHttpClient,
-  withInterceptorsFromDi,
-} from '@angular/common/http';
-import { EmployeeDashboardComponent } from './employee-dashboard.component';
+import { TranslatePipe } from '@ngx-translate/core';
 import { SharedModule } from 'src/app/shared/shared.module';
-import { TranslateModule } from '@ngx-translate/core';
-import { EmployeeDashboardRoutingModule } from './employee-dashboard.routing';
 import { UiDashboardTableModule } from 'src/app/shared/components/base-table/ui-dashboard-table/ui-dashboard-table.module';
+import { EmployeeDashboardRoutingModule } from './employee-dashboard.routing';
+import { EmployeeDashboardComponent } from './employee-dashboard.component';
 
 @NgModule({
   declarations: [EmployeeDashboardComponent],
   imports: [
-    CommonModule,
-    FormsModule,
-    ReactiveFormsModule,
+    TranslatePipe,
     SharedModule,
-    TranslateModule,
-    EmployeeDashboardRoutingModule,
     UiDashboardTableModule,
+    EmployeeDashboardRoutingModule,
   ],
-  providers: [provideHttpClient(withInterceptorsFromDi())],
 })
 export class EmployeeDashboardModule {}

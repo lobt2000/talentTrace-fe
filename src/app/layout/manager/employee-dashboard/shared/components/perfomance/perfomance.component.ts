@@ -1,117 +1,61 @@
-import { Component, Input, OnDestroy, OnInit } from '@angular/core';
-
-import { UiSearchComponent } from 'src/app/shared/components/ui/ui-search/ui-search.component';
-import { CandidateCardComponent } from 'src/app/shared/components/candidate-card/candidate-card.component';
+import { Component, Input, OnInit } from '@angular/core';
 import { MatIconModule } from '@angular/material/icon';
-import { UiFilterComponent } from 'src/app/shared/components/ui/ui-filter/ui-filter.component';
-import { UiSortComponent } from 'src/app/shared/components/ui/ui-sort/ui-sort.component';
-import { IOptions } from 'src/app/shared/interfaces/options.interface';
 import { ActivatedRoute, Router } from '@angular/router';
-import { PageActions } from 'src/app/shared/constansts/page-actions.model';
-import { EmployeeDashboardService } from '../../../services/employee-dashboard.service';
-import { Subject, filter, switchMap, takeUntil, tap } from 'rxjs';
-import { LoadingService } from 'src/app/service/loading.service';
+import { switchMap } from 'rxjs';
+import { DialogService } from 'src/app/service/dialog.service';
 import { PerfomanceCardComponent } from 'src/app/shared/components/perfomance-card/perfomance-card.component';
-import { CommonUrls } from 'src/app/shared/constansts/common/common.constants';
+import { UiSearchComponent } from 'src/app/shared/components/ui/ui-search/ui-search.component';
+import { PageActions } from 'src/app/shared/constansts/page-actions.model';
+import { IOptions } from 'src/app/shared/interfaces/options.interface';
+import { searchPeople } from 'src/app/shared/utils/search';
+import { EmployeeDashboardService } from '../../../services/employee-dashboard.service';
 
+/** The list of an employee's performance reviews. */
 @Component({
   selector: 'app-perfomance',
-  imports: [
-    UiSearchComponent,
-    CandidateCardComponent,
-    MatIconModule,
-    UiFilterComponent,
-    UiSortComponent,
-    PerfomanceCardComponent,
-  ],
+  imports: [MatIconModule, PerfomanceCardComponent, UiSearchComponent],
   templateUrl: './perfomance.component.html',
-  styleUrls: ['./perfomance.component.scss'],
 })
-export class PerfomanceComponent implements OnInit, OnDestroy {
+export class PerfomanceComponent implements OnInit {
   @Input() id: string;
-  perfomances = [];
-  perfomanceOption: Array<IOptions> = [
-    {
-      type: 'message',
-      name: 'Write a message',
-      icon: {
-        name: 'chat',
-        color: 'gray',
-      },
-    },
-    {
-      type: 'delete',
-      name: 'Delete',
-      icon: {
-        name: 'delete',
-        color: 'red',
-      },
-    },
+  perfomances: any[] = [];
+  query = '';
+  readonly perfomanceOption: Array<IOptions> = [
+    { type: 'delete', name: 'Delete', icon: { name: 'delete', color: 'red' } },
   ];
-
-  private destroy$ = new Subject();
 
   constructor(
     private router: Router,
     private route: ActivatedRoute,
     private employeeService: EmployeeDashboardService,
-    private loadingService: LoadingService,
+    private dialogs: DialogService,
   ) {}
 
   ngOnInit(): void {
-    console.log(this.perfomances);
-
-    this.getAllPerfomance();
-  }
-
-  getAllPerfomance() {
-    this.loadingService.setLoading(true);
     this.employeeService
       .getAllPerfomance(this.id)
-      .pipe(takeUntil(this.destroy$))
-      .subscribe((res) => {
-        console.log(res);
-
-        this.perfomances = res.data;
-        this.loadingService.setLoading(false);
-      });
+      .subscribe((res) => (this.perfomances = res.data));
   }
 
-  onAddPerfomance() {
-    this.router.navigate(['perfomance', PageActions.CREATION], {
-      relativeTo: this.route,
-    });
+  get visiblePerfomances() {
+    return searchPeople(this.perfomances, this.query);
   }
 
-  onGoToPerfomance(perfomance) {
-    this.router.navigate(['perfomance', perfomance.id], {
-      relativeTo: this.route,
-    });
+  onOpen(id: string = PageActions.CREATION) {
+    this.router.navigate(['perfomance', id], { relativeTo: this.route });
   }
 
-  onDelete(perfomance) {
-    console.log(perfomance);
-
-    this.employeeService
-      .onDelete('Are you sure you want to delete this perfomance?')
+  onDelete({ id, name }) {
+    this.dialogs
+      .confirm(`Delete the review "${name}"?`)
       .pipe(
-        filter((res) => !!res),
-        switchMap((el) => {
-          this.loadingService.setLoading(true);
-          return this.employeeService.deleteEmployeePerfomance(
-            this.id,
-            perfomance['id'],
-          );
-        }),
-        tap(() => this.getAllPerfomance()),
+        switchMap(() =>
+          this.employeeService.deleteEmployeePerfomance(this.id, id),
+        ),
       )
-      .subscribe((res) => {
-        this.loadingService.setLoading(false);
-      });
-  }
-
-  ngOnDestroy(): void {
-    this.destroy$.next(true);
-    this.destroy$.unsubscribe();
+      .subscribe(
+        () =>
+          (this.perfomances = this.perfomances.filter((el) => el.id !== id)),
+      );
   }
 }

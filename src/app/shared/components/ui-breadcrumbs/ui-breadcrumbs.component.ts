@@ -1,6 +1,6 @@
-import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
-import { IBreadcrumb } from '../../interfaces/ui-breadcrumbs.interface';
+import { Component, Input } from '@angular/core';
 import { Router } from '@angular/router';
+import { IBreadcrumb } from '../../interfaces/ui-breadcrumbs.interface';
 
 @Component({
   selector: 'app-ui-breadcrumbs',
@@ -8,23 +8,12 @@ import { Router } from '@angular/router';
   styleUrls: ['./ui-breadcrumbs.component.scss'],
   standalone: false,
 })
-export class UiBreadcrumbsComponent implements OnInit {
+export class UiBreadcrumbsComponent {
   @Input() breadcrumbs: IBreadcrumb[];
-  @Output() breadcrumb = new EventEmitter();
+
   constructor(private router: Router) {}
 
-  ngOnInit(): void {}
-
-  onBreadcrumb(breadcrumb: IBreadcrumb, i: number) {
-    // if (i == this.breadcrumbs.length - 1) {
-    //   return false;
-    // }
-    if (breadcrumb?.queryParams) {
-      this.router.navigate([`/${breadcrumb.link}`], {
-        queryParams: breadcrumb?.queryParams,
-      });
-    } else {
-      this.router.navigate([`/${breadcrumb.link}`]);
-    }
+  onBreadcrumb({ link }: IBreadcrumb) {
+    this.router.navigate([link]);
   }
 }

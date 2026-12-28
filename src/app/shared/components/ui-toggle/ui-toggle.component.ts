@@ -1,26 +1,25 @@
-import { Component, OnInit } from '@angular/core';
+import { Component } from '@angular/core';
 import { LanguageService } from 'src/app/service/language.service';
 
 @Component({
   selector: 'app-ui-toggle',
-  templateUrl: './ui-toggle.component.html',
-  styleUrls: ['./ui-toggle.component.scss'],
+  template: `
+    <button
+      type="button"
+      class="btn"
+      [attr.aria-label]="isUkrainian ? 'Switch to English' : 'Українською'"
+      (click)="languageService.changeLanguage(isUkrainian ? 0 : 1)"
+    >
+      <mat-icon aria-hidden="true">language</mat-icon>
+      {{ isUkrainian ? 'EN' : 'УКР' }}
+    </button>
+  `,
   standalone: false,
 })
-export class UiToggleComponent implements OnInit {
-  isLanguageChange: boolean;
-  constructor(private languageService: LanguageService) {}
+export class UiToggleComponent {
+  constructor(protected languageService: LanguageService) {}
 
-  ngOnInit(): void {
-    console.log(this.languageService.currentLang);
-    this.isLanguageChange =
-      'en' === this.languageService.currentLang ? false : true;
-  }
-
-  changeLang() {
-    this.isLanguageChange = !this.isLanguageChange;
-    !this.isLanguageChange
-      ? this.languageService.changeLanguage(0)
-      : this.languageService.changeLanguage(1);
+  get isUkrainian(): boolean {
+    return this.languageService.currentLang === 'ua';
   }
 }

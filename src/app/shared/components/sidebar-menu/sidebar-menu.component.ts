@@ -1,9 +1,10 @@
-import { Component, OnInit } from '@angular/core';
+import { Component } from '@angular/core';
+import { AuthService } from 'src/app/service/auth.service';
+import { SessionService } from 'src/app/service/session.service';
 import { UserType } from '../../constansts/user-type.model';
 import {
   SidebarItemsCompany,
   SidebarItemsManager,
-  SidebarItemsUser,
 } from '../../constansts/sidebar-items';
 
 @Component({
@@ -12,16 +13,19 @@ import {
   styleUrls: ['./sidebar-menu.component.scss'],
   standalone: false,
 })
-export class SidebarMenuComponent implements OnInit {
-  userType: string = localStorage.getItem('userType');
-  constructor() {}
+export class SidebarMenuComponent {
+  readonly isManager = this.session.userType === UserType.Manager;
+  readonly sidebarItems = this.isManager
+    ? SidebarItemsManager
+    : SidebarItemsCompany;
+  readonly user = this.session.user;
 
-  get sidebarItems() {
-    if (this.userType == UserType.Manager) {
-      return SidebarItemsManager;
-    }
-    return SidebarItemsCompany;
+  constructor(
+    private session: SessionService,
+    private authService: AuthService,
+  ) {}
+
+  logout() {
+    this.authService.logout();
   }
-
-  ngOnInit(): void {}
 }

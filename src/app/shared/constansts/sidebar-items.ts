@@ -1,49 +1,43 @@
-export const SidebarItemsUser = [];
+export interface ISidebarItem {
+  name: string;
+  icon: string;
+  link?: string;
+}
 
-export const SidebarItemsManager = [
+/** Items without a link are planned and shown as "Arriving soon". */
+export const SidebarItemsManager: ISidebarItem[] = [
   {
     name: 'Vacancy dashboard',
-    icon: 'icon-edit',
+    icon: 'work_outline',
     link: '/manager/vacancy-dashboard',
-    image: '',
   },
   {
     name: 'All candidates',
-    icon: 'icon-edit',
+    icon: 'person_search',
     link: '/manager/candidates',
-    image: '',
   },
   {
     name: 'Employee dashboard',
-    icon: 'icon-edit',
+    icon: 'groups',
     link: '/manager/employee-dashboard',
-    image: '',
   },
-  {
-    name: 'Messenger',
-    icon: 'icon-edit',
-    link: '/manager/messenger',
-    image: '',
-  },
+  { name: 'Messenger', icon: 'chat_bubble_outline' },
 ];
 
-export const SidebarItemsCompany = [
+export const SidebarItemsCompany: ISidebarItem[] = [
   {
     name: 'Managers',
-    icon: 'icon-settings',
+    icon: 'supervisor_account',
     link: '/company/manager-department',
-    image: '',
   },
   {
     name: 'Company members',
-    icon: 'icon-settings',
+    icon: 'groups',
     link: '/company/company-members',
-    image: '',
   },
   {
-    name: 'Notiffication',
-    icon: 'icon-edit',
+    name: 'Notifications',
+    icon: 'notifications_none',
     link: '/company/notiffications',
-    image: '',
   },
 ];

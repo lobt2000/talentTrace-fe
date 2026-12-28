@@ -1,34 +1,23 @@
 import { Injectable } from '@angular/core';
-import {
-  ActivatedRouteSnapshot,
-  Router,
-  RouterStateSnapshot,
-  UrlTree,
-} from '@angular/router';
-import { Observable } from 'rxjs';
-import { UserType } from '../constansts/user-type.model';
+import { Router, UrlTree } from '@angular/router';
+import { SessionService } from 'src/app/service/session.service';
 import { CommonUrls } from '../constansts/common/common.constants';
+import { UserType } from '../constansts/user-type.model';
 
 @Injectable({
   providedIn: 'root',
 })
 export class IsManagerGuard {
-  constructor(private router: Router) {}
+  constructor(
+    private session: SessionService,
+    private router: Router,
+  ) {}
 
-  canActivate(
-    route: ActivatedRouteSnapshot,
-    state: RouterStateSnapshot,
-  ):
-    | Observable<boolean | UrlTree>
-    | Promise<boolean | UrlTree>
-    | boolean
-    | UrlTree {
-    let userType = localStorage.getItem('userType');
-    if (userType && userType === UserType.Manager) {
-      return true;
-    } else {
-      this.router.navigate([CommonUrls.Company]);
-      return false;
-    }
+  /** Sends the other kind of account to its own area. */
+  canActivate(): boolean | UrlTree {
+    return (
+      this.session.userType === UserType.Manager ||
+      this.router.createUrlTree([CommonUrls.Company])
+    );
   }
 }

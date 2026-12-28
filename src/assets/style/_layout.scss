@@ -1,0 +1,217 @@
+// The page frame and the blocks that pages are built from.
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--text);
+  font-size: 20px;
+  font-weight: 700;
+  text-decoration: none;
+
+  img {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    object-fit: cover;
+  }
+}
+
+.app-shell {
+  display: grid;
+  grid-template-columns: 250px minmax(0, 1fr);
+  min-height: 100vh;
+
+  > main {
+    padding: 28px clamp(16px, 3vw, 40px);
+  }
+
+  @media (max-width: 860px) {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
+  }
+}
+
+.auth-page {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 24px;
+  min-height: 100vh;
+  padding: 24px 16px;
+}
+
+.auth-card {
+  width: min(460px, 100%);
+  padding: clamp(20px, 5vw, 32px);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+
+  h1,
+  > p {
+    margin-bottom: 16px;
+  }
+}
+
+.auth-form {
+  display: grid;
+  gap: 6px;
+
+  app-password-field {
+    margin-bottom: 14px;
+  }
+
+  margin-top: 16px;
+
+  .btn {
+    margin-top: 6px;
+  }
+}
+
+.auth-links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px 16px;
+  margin-top: 20px;
+}
+
+.panel {
+  padding: 20px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.empty {
+  padding: 32px 16px;
+  color: var(--muted);
+  text-align: center;
+
+  .btn {
+    margin-top: 12px;
+  }
+}
+
+.split {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(380px, 100%), 1fr));
+  align-items: start;
+  gap: 20px;
+}
+
+.toolbar,
+.page-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-bottom: 20px;
+
+  > h2,
+  > .grow {
+    flex: 1 1 220px;
+  }
+
+  > app-ui-search {
+    margin-right: auto;
+  }
+}
+
+.card-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(290px, 100%), 1fr));
+  gap: 16px;
+
+  > .empty {
+    grid-column: 1 / -1;
+  }
+}
+
+.card {
+  height: 100%;
+
+  > p {
+    margin-top: 10px;
+  }
+}
+
+.card-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.card-title {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+
+  p {
+    color: var(--muted);
+    font-size: 14px;
+  }
+}
+
+.card-row {
+  display: flex;
+  justify-content: space-between;
+}
+
+.card-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 16px;
+}
+
+.avatar {
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.field-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr));
+  gap: 8px 16px;
+
+  &.facts {
+    row-gap: 18px;
+  }
+}
+
+.fact {
+  display: grid;
+  overflow-wrap: anywhere;
+
+  span {
+    color: var(--muted);
+    font-size: 14px;
+  }
+
+  strong {
+    font-weight: 500;
+  }
+}
+
+.mat-mdc-tab-group .mat-mdc-tab-body-content {
+  // The outline of a form field is a few pixels wider than the field
+  overflow-x: hidden;
+  padding: 20px 2px;
+}
+
+.mat-mdc-dialog-container {
+  .mat-mdc-dialog-actions {
+    gap: 12px;
+    padding: 12px 24px 20px;
+  }
+
+  // Room for the focus ring of the last field
+  .mat-mdc-dialog-content {
+    padding-bottom: 8px;
+  }
+}

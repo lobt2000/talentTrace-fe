@@ -1,4 +1,5 @@
-import { Component, Input, OnInit, Output, EventEmitter } from '@angular/core';
+import { Component, EventEmitter, Input, Output } from '@angular/core';
+import { IOptions } from '../../interfaces/options.interface';
 
 @Component({
   selector: 'app-collapse-item-list',
@@ -6,34 +7,24 @@ import { Component, Input, OnInit, Output, EventEmitter } from '@angular/core';
   styleUrls: ['./collapse-item-list.component.scss'],
   standalone: false,
 })
-export class CollapseItemListComponent implements OnInit {
+export class CollapseItemListComponent {
   @Input() title: string = '';
   @Input() noItems: string = 'items';
   @Input() itemsList: any[] = [];
-  @Input() moreOptions: Array<any> = [];
+  @Input() moreOptions: Array<IOptions> = [];
+  /** Shows a button for adding the first item. */
+  @Input() canAdd: boolean = false;
   @Output() goToItem: EventEmitter<any> = new EventEmitter();
   @Output() addItem: EventEmitter<any> = new EventEmitter();
   @Output() triggerOption: EventEmitter<any> = new EventEmitter();
 
-  constructor() {}
-
-  showContent(item, property) {
-    return item.hasOwnProperty(property);
-  }
-
-  ngOnInit(): void {
-    console.log(this.itemsList);
-  }
-
-  onGoToItem(item) {
-    this.goToItem.emit(item);
-  }
-
-  onAddItem() {
-    this.addItem.emit(true);
-  }
-
-  onTriggerOption(event) {
-    this.triggerOption.emit(event);
+  getDetails(item): string {
+    return [
+      item.fullPosition ?? item.position,
+      item.employmentType?.name,
+      item.city,
+    ]
+      .filter((detail) => typeof detail === 'string' && detail)
+      .join(' · ');
   }
 }

@@ -1,235 +1,118 @@
-<div class="tab-container d-flex justify-content-between">
-  <div class="w-65 h-100">
-    <div class="header d-flex align-items-center justify-content-between">
-      <h3>Stages</h3>
-
-      <mat-form-field class="vacancy-select position-relative">
-        <!-- <mat-label></mat-label> -->
-        <mat-select class="h-100" [formControl]="vacancyForm">
-          @for (type of vacanciesIds; track type) {
-            <mat-option [value]="type">
-              {{ type?.name }}
-            </mat-option>
-          }
-        </mat-select>
-      </mat-form-field>
-
-      <div class="actions d-flex align-items-center justify-content-between">
-        @if (isAvailableUpdating) {
-          <button
-            class="add d-flex align-items-center justify-content-center p-1 cursor-pointer position-relative"
-            (click)="addNewStage()"
-          >
-            <mat-icon> add </mat-icon>
-          </button>
+@if (vacancies.length) {
+  <div class="toolbar">
+    <mat-form-field appearance="outline" subscriptSizing="dynamic">
+      <mat-label>Vacancy</mat-label>
+      <mat-select [(ngModel)]="vacancyId">
+        @for (vacancy of vacancies; track vacancy.id) {
+          <mat-option [value]="vacancy.id">{{ vacancy.name }}</mat-option>
         }
-      </div>
-    </div>
-
-    @if (isAddStageAvailable) {
-      <div
-        class="add-stage w-100 d-flex align-items-center justify-content-between bg-lightmain p-3 mb-20"
-      >
-        <app-ui-autocomplete
-          class="w-50"
-          [formControl]="addStageForm"
-          [options]="addStageOptions"
-          [title]="'Add stage'"
-        ></app-ui-autocomplete>
-        <div class="actions d-flex align-items-center justify-content-between">
-          <button
-            class="add d-flex align-items-center justify-content-center p-1 cursor-pointer position-relative ml-1 mr-1"
-            (click)="onAddStage()"
-          >
-            <mat-icon> add </mat-icon>
-          </button>
-          <button
-            class="remove d-flex align-items-center justify-content-center p-1 cursor-pointer position-relative ml-1 mr-1"
-            (click)="isAddStageAvailable = false"
-          >
-            <mat-icon> close </mat-icon>
-          </button>
-        </div>
-      </div>
+      </mat-select>
+    </mat-form-field>
+    @if (hasChanges) {
+      <button type="button" class="btn" (click)="loadStages()">Discard</button>
+      <button type="button" class="btn btn-main" (click)="onSave()">
+        Save changes
+      </button>
     }
-
-    <div class="stage-block">
-      @for (stage of stages; track stage; let i = $index) {
-        <app-ui-derfault-accordion
-          [wihtClose]="isAvailableUpdating"
-          (close)="deleteStage(stage)"
-        >
-          <ng-container expansion-header>
-            <mat-panel-title class="font-w-bold font-size-18">
-              {{ stage.name }} stage</mat-panel-title
-            >
-          </ng-container>
-          <ng-container expansion-body>
-            <div class="w-100 position-relative">
-              @if (stage.file) {
-                @switch (onGetFileType(stage.file)) {
-                  @case (true) {
-                    <video controls class="w-100" id="video-tag" #videoPlayer>
-                      <source
-                        id="video-source"
-                        [src]="stage?.file?.data"
-                        type="video/mp4"
-                      />
-                      Your browser does not support the video tag.
-                    </video>
-                  }
-                  @case (false) {
-                    <p>
-                      <pdf-viewer
-                        [src]="pdfCv?.data"
-                        [render-text]="true"
-                        [original-size]="false"
-                        style="
-                          width: 100%;
-                          height: 300px;
-                          box-shadow: 0 0 16px 0 rgba(0, 0, 0, 0.27);
-                        "
-                      >
-                      </pdf-viewer>
-                    </p>
-                  }
-                  @default {
-                    <p></p>
-                  }
-                }
-                @if (isAvailableUpdating) {
-                  <div
-                    class="actions d-flex align-items-center justify-content-between position-absolute top-0 right--17"
-                  >
-                    <button
-                      class="remove d-flex align-items-center justify-content-center p-1 cursor-pointer"
-                      (click)="stage.file = null"
-                    >
-                      <mat-icon>close</mat-icon>
-                    </button>
-                  </div>
-                }
-              } @else {
-                <div
-                  class="uploading-file d-flex colDir align-items-center justify-content-around w-100"
-                >
-                  <mat-icon class="cloud_upload">{{
-                    getFileIcon(stage)
-                  }}</mat-icon>
-                  <div class="title">
-                    <p>{{ getFileTitle(stage) | translate }}</p>
-                  </div>
-                  <input
-                    type="file"
-                    (change)="onGetStageFile($event, stage, i)"
-                  />
-                  <div
-                    class="upload-immitation d-flex align-items-center justify-content-center"
-                  >
-                    <button class="upload-button">
-                      {{ "Browse the file" | translate }}
-                    </button>
-                  </div>
-                </div>
-              }
-              <div class="w-100">
-                <div
-                  class="header d-flex align-items-center justify-content-between mt-20"
-                >
-                  <h3>Skill assessment</h3>
-                  @if (isAvailableUpdating) {
-                    <div
-                      class="actions d-flex align-items-center justify-content-between"
-                    >
-                      <button
-                        class="add d-flex align-items-center justify-content-center p-1 cursor-pointer position-relative"
-                        (click)="isAddScoreAvailable = i"
-                      >
-                        <mat-icon> add </mat-icon>
-                      </button>
-                    </div>
-                  }
-                </div>
-                @if (isAddScoreAvailable !== null) {
-                  <div
-                    class="add-stage w-100 d-flex align-items-center justify-content-between bg-white p-3 mb-20"
-                    [formGroup]="addScoreForm"
-                  >
-                    <app-ui-autocomplete
-                      class="w-50"
-                      [formControlName]="'type'"
-                      [options]="addScoreOptions"
-                      [title]="'Add score'"
-                    >
-                    </app-ui-autocomplete>
-                    <mat-form-field class="">
-                      <mat-label>Your score from 0 to 100</mat-label>
-                      <input
-                        type="text"
-                        [formControlName]="'value'"
-                        min="0"
-                        max="100"
-                        placeholder="Write score for this skill"
-                        matInput
-                      />
-                      @if (addScoreForm.get("value").hasError("required")) {
-                        <mat-error> Please choose an option </mat-error>
-                      }
-                      @if (
-                        addScoreForm.get("value").hasError("min") &&
-                        !addScoreForm.get("value").hasError("required")
-                      ) {
-                        <mat-error> Min value = 0 </mat-error>
-                      }
-                      @if (
-                        addScoreForm.get("value").hasError("max") &&
-                        !addScoreForm.get("value").hasError("required")
-                      ) {
-                        <mat-error> Max value = 100 </mat-error>
-                      }
-                    </mat-form-field>
-                    <div
-                      class="actions d-flex align-items-center justify-content-between"
-                    >
-                      <button
-                        class="add d-flex align-items-center justify-content-center p-2 cursor-pointer position-relative ml-1 mr-1 bg-orange"
-                        (click)="onAddScore(stage)"
-                      >
-                        <mat-icon> add </mat-icon>
-                      </button>
-                      <button
-                        class="remove d-flex align-items-center justify-content-center p-2 cursor-pointer position-relative ml-1 mr-1 bg-orange"
-                        (click)="isAddScoreAvailable = null"
-                      >
-                        <mat-icon> close </mat-icon>
-                      </button>
-                    </div>
-                  </div>
-                }
-                <div class="w-100 d-flex colDir align-items-center">
-                  @for (score of stage?.scores; track score) {
-                    <app-ui-progress
-                      class="w-99"
-                      [title]="score?.name"
-                      [totalValue]="100"
-                      [progressValue]="score?.value"
-                    ></app-ui-progress>
-                  }
-                </div>
-              </div>
-              <!-- <ng-container [ngSwitch]=" item.type">
-                <p *ngSwitchCase="0">
-                </p>
-                <p *ngSwitchCase="false">
-                </p>
-                <p *ngSwitchDefault>
-                </p>
-              </ng-container> -->
-            </div>
-          </ng-container>
-        </app-ui-derfault-accordion>
-      }
-    </div>
+    @if (canEdit) {
+      <button type="button" class="btn" (click)="isAddingStage = true">
+        <mat-icon>add</mat-icon>Add a stage
+      </button>
+    }
   </div>
-  <app-comments class="w-30 h-100 d-flex"></app-comments>
+  @if (!canEdit) {
+    <p class="muted">Only the hiring team of this vacancy can make changes.</p>
+  }
+}
+<div class="stages">
+  <div>
+    @if (isAddingStage) {
+      <app-option-form
+        label="Stage"
+        [options]="stageOptions"
+        [taken]="names(visibleStages)"
+        [create]="createStageOption"
+        (added)="onAddStage($event)"
+        (cancelled)="isAddingStage = false"
+      ></app-option-form>
+    }
+    <mat-accordion>
+      @for (stage of visibleStages; track stage) {
+        <mat-expansion-panel>
+          <mat-expansion-panel-header>
+            <mat-panel-title>{{ stage.name }}</mat-panel-title>
+            @if (stage.scores?.length) {
+              <mat-panel-description>
+                Average score {{ stage.averageScore }}
+              </mat-panel-description>
+            }
+          </mat-expansion-panel-header>
+          <app-file-field
+            title="Upload the interview video or a PDF"
+            [kinds]="['video', 'pdf']"
+            [canEdit]="canEdit"
+            [data]="stage.file?.data"
+            (dataChange)="onChangeFile(stage, $event)"
+          ></app-file-field>
+          <h3 class="scores-title">Skill assessment</h3>
+          @for (score of stage.scores; track score) {
+            <div class="score">
+              <app-ui-progress
+                [title]="score.name"
+                [totalValue]="100"
+                [progressValue]="score.value"
+              ></app-ui-progress>
+              @if (canEdit) {
+                <button
+                  type="button"
+                  class="icon-btn"
+                  [attr.aria-label]="'Remove ' + score.name"
+                  (click)="onRemoveScore(stage, score)"
+                >
+                  <mat-icon>close</mat-icon>
+                </button>
+              }
+            </div>
+          } @empty {
+            <p class="muted">No scores yet</p>
+          }
+          @if (scoredStage === stage) {
+            <app-option-form
+              label="Skill"
+              [withScore]="true"
+              [options]="scoreOptions"
+              [taken]="names(stage.scores)"
+              [create]="createScoreOption"
+              (added)="onAddScore($event)"
+              (cancelled)="scoredStage = null"
+            ></app-option-form>
+          }
+          @if (canEdit) {
+            <div class="card-actions">
+              <button type="button" class="btn" (click)="scoredStage = stage">
+                <mat-icon>add</mat-icon>Add a score
+              </button>
+              <button
+                type="button"
+                class="btn btn-danger"
+                (click)="onDeleteStage(stage)"
+              >
+                Delete stage
+              </button>
+            </div>
+          }
+        </mat-expansion-panel>
+      }
+    </mat-accordion>
+    @if (!visibleStages.length) {
+      <p class="empty">
+        {{
+          vacancies.length
+            ? "No interviews yet"
+            : "Add this candidate to a vacancy to plan interviews"
+        }}
+      </p>
+    }
+  </div>
+  <app-comments></app-comments>
 </div>

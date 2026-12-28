@@ -6,27 +6,26 @@ import {
   HttpRequest,
 } from '@angular/common/http';
 import { Observable } from 'rxjs';
-import { CookieService } from 'ngx-cookie-service';
+import { SessionService } from '../service/session.service';
 
 @Injectable()
 export class TokenInterceptor implements HttpInterceptor {
-  constructor(private cookieService: CookieService) {}
+  constructor(private session: SessionService) {}
 
   intercept(
-    request: HttpRequest<any>,
+    request: HttpRequest<unknown>,
     next: HttpHandler,
-  ): Observable<HttpEvent<any>> {
-    const token = this.cookieService.get('userAuth')
-      ? JSON.parse(this.cookieService.get('userAuth'))
-      : '';
-    if (token) {
-      request = request.clone({
-        headers: request.headers.set(
-          'authorization',
-          token.token_type + ' ' + token.access_token,
-        ),
-      });
-    }
-    return next.handle(request).pipe();
+  ): Observable<HttpEvent<unknown>> {
+    const token = this.session.token;
+    // Only our own API may see the token
+    if (!token || !/^\/?api\//.test(request.url)) return next.handle(request);
+
+    return next.handle(
+      request.clone({
+        setHeaders: {
+          authorization: `${token.token_type} ${token.access_token}`,
+        },
+      }),
+    );
   }
 }

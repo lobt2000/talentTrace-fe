@@ -1,7 +1,5 @@
 import { Component, Input, OnInit } from '@angular/core';
-import { AuthService } from 'src/app/service/auth.service';
 import { BreadcrumbsService } from 'src/app/service/breadcrumbs.service';
-import { LoadingService } from 'src/app/service/loading.service';
 
 @Component({
   selector: 'app-ui-page',
@@ -10,25 +8,13 @@ import { LoadingService } from 'src/app/service/loading.service';
   standalone: false,
 })
 export class UiPageComponent implements OnInit {
-  breadcrumbs$;
+  breadcrumbs$ = this.breadcrumbsService.breadcrumbs;
   @Input() withBreadcrimbs: boolean = true;
   @Input() defaultBreadcrumb;
-  constructor(
-    private breadcrumbsService: BreadcrumbsService,
-    private authService: AuthService,
-    private loadingService: LoadingService,
-  ) {}
+
+  constructor(private breadcrumbsService: BreadcrumbsService) {}
 
   ngOnInit(): void {
     this.breadcrumbsService.setDefault(this.defaultBreadcrumb);
-    this.breadcrumbs$ = this.breadcrumbsService.breadcrumbs;
-  }
-
-  logout() {
-    this.loadingService.setLoading(true);
-    this.authService.logout();
-    setTimeout(() => {
-      this.loadingService.setLoading(false);
-    }, 500);
   }
 }

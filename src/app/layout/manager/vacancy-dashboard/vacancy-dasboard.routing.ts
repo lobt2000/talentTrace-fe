@@ -1,7 +1,6 @@
 import { RouterModule, Routes } from '@angular/router';
 import { NgModule } from '@angular/core';
 import { VacancyDashboardComponent } from './vacancy-dashboard.component';
-import { VacancyDetailsComponent } from './vacancy-details/vacancy-details.component';
 
 const routes: Routes = [
   {
@@ -11,7 +10,7 @@ const routes: Routes = [
   {
     path: ':id',
     loadChildren: () =>
-      import('./vacancy-details/vancancy-dashboard.module').then(
+      import('./vacancy-details/vacancy-details.module').then(
         (m) => m.VacancyDetailsModule,
       ),
   },

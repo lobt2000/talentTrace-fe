@@ -1,53 +1,44 @@
-import { NgModule } from '@angular/core';
+import { ErrorHandler, NgModule } from '@angular/core';
 import { BrowserModule } from '@angular/platform-browser';
-
-import { AppRoutingModule } from './app-routing.module';
-import { AppComponent } from './app.component';
+import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
 import {
   HTTP_INTERCEPTORS,
-  HttpClient,
-  HttpHeaders,
   provideHttpClient,
   withInterceptorsFromDi,
 } from '@angular/common/http';
-import { TranslateLoader, TranslateModule } from '@ngx-translate/core';
-import { TranslateHttpLoader } from '@ngx-translate/http-loader';
-import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
-import { TokenInterceptor } from './interceptors/token.interceptor';
-import { UiLoaderComponent } from './shared/components/ui/ui-loader/ui-loader.component';
+import { MatSnackBarModule } from '@angular/material/snack-bar';
+import { provideTranslateService } from '@ngx-translate/core';
+import { provideTranslateHttpLoader } from '@ngx-translate/http-loader';
+import { AppRoutingModule } from './app-routing.module';
+import { AppComponent } from './app.component';
+import { uiProviders } from './app.providers';
 import { ErrorInterceptor } from './interceptors/error.interceptor';
-import { MatDialogModule } from '@angular/material/dialog';
-import { tap } from 'rxjs';
-
-function createTranslateLoader(http: HttpClient) {
-  return new TranslateHttpLoader(
-    http,
-    '../assets/i18n/',
-    '.json?cb=' + new Date().getTime(),
-  );
-}
+import { LoadingInterceptor } from './interceptors/loading.interceptor';
+import { TokenInterceptor } from './interceptors/token.interceptor';
+import { AppErrorHandler } from './service/app-error-handler';
+import { UiLoaderComponent } from './shared/components/ui/ui-loader/ui-loader.component';
 
 @NgModule({
   declarations: [AppComponent],
-  bootstrap: [AppComponent],
   imports: [
     BrowserModule,
-    AppRoutingModule,
-    TranslateModule.forRoot({
-      loader: {
-        provide: TranslateLoader,
-        useFactory: createTranslateLoader,
-        deps: [HttpClient],
-      },
-    }),
     BrowserAnimationsModule,
+    AppRoutingModule,
+    MatSnackBarModule,
     UiLoaderComponent,
-    MatDialogModule,
   ],
   providers: [
+    ...uiProviders,
+    provideHttpClient(withInterceptorsFromDi()),
+    provideTranslateService({
+      fallbackLang: 'en',
+      loader: provideTranslateHttpLoader({ prefix: '/assets/i18n/' }),
+    }),
+    { provide: HTTP_INTERCEPTORS, useClass: LoadingInterceptor, multi: true },
     { provide: HTTP_INTERCEPTORS, useClass: TokenInterceptor, multi: true },
     { provide: HTTP_INTERCEPTORS, useClass: ErrorInterceptor, multi: true },
-    provideHttpClient(withInterceptorsFromDi()),
+    { provide: ErrorHandler, useClass: AppErrorHandler },
   ],
+  bootstrap: [AppComponent],
 })
 export class AppModule {}

@@ -1,127 +1,98 @@
 import {
   Component,
-  Input,
-  OnInit,
-  Output,
   EventEmitter,
+  Input,
   OnChanges,
-  ChangeDetectorRef,
+  Output,
 } from '@angular/core';
-import {
-  FormBuilder,
-  FormsModule,
-  ReactiveFormsModule,
-  UntypedFormGroup,
-  Validators,
-} from '@angular/forms';
+import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
-import { TranslateModule } from '@ngx-translate/core';
-import { PdfViewerModule } from 'ng2-pdf-viewer';
-import { LoadingService } from 'src/app/service/loading.service';
-import { PageActions } from 'src/app/shared/constansts/page-actions.model';
+import { MatInputModule } from '@angular/material/input';
+import { TranslatePipe } from '@ngx-translate/core';
+import { DialogService } from 'src/app/service/dialog.service';
+import { ImageSrcPipe } from 'src/app/shared/pipes/image-src.pipe';
+import { readPickedFile } from 'src/app/shared/utils/file';
+import { FileFieldComponent } from '../../file-field/file-field.component';
 
 @Component({
   selector: 'app-candidate-profile',
   templateUrl: './candidate-profile.component.html',
   styleUrls: ['./candidate-profile.component.scss'],
   imports: [
-    PdfViewerModule,
-    MatIconModule,
-    TranslateModule,
-    FormsModule,
     ReactiveFormsModule,
+    MatFormFieldModule,
+    MatIconModule,
+    MatInputModule,
+    TranslatePipe,
+    FileFieldComponent,
+    ImageSrcPipe,
   ],
 })
-export class CandidateProfileComponent implements OnInit, OnChanges {
-  @Input() id = '';
-  @Input() candidate_details;
-  @Output() formUpdate: EventEmitter<any> = new EventEmitter();
+export class CandidateProfileComponent implements OnChanges {
+  @Input() isCreation = false;
+  @Input({ required: true }) candidate_details;
+  /** The request body for the API. */
+  @Output() saved = new EventEmitter<FormData>();
 
-  candidateImg;
-  candidate_form: UntypedFormGroup;
+  readonly fields = [
+    { name: 'firstName', label: 'First name', type: 'text' },
+    { name: 'surName', label: 'Surname', type: 'text' },
+    { name: 'email', label: 'Email', type: 'email' },
+    { name: 'position', label: 'Position', type: 'text' },
+  ];
+  isEditing = false;
+
+  form = this.fb.group({
+    firstName: ['', Validators.required],
+    surName: ['', Validators.required],
+    email: ['', [Validators.required, Validators.email]],
+    position: ['', Validators.required],
+    cv: [null as string | null, Validators.required],
+    icon: [null as string | null],
+  });
+
   constructor(
     private fb: FormBuilder,
-    private loadingService: LoadingService,
-    private cdr: ChangeDetectorRef,
+    private dialogs: DialogService,
   ) {}
 
-  get isCreation(): boolean {
-    return this.id === PageActions.CREATION;
-  }
-
-  ngOnInit(): void {
-    this.createCandidateForm();
-  }
-
   ngOnChanges(): void {
-    console.log('asfasdas');
-
-    if (!this.isCreation) {
-      this.updateForm();
-    }
+    this.reset();
   }
 
-  createCandidateForm() {
-    this.candidate_form = this.fb.group({
-      firstName: this.fb.control(null, [Validators.required]),
-      surName: this.fb.control(null, [Validators.required]),
-      email: this.fb.control(null, [Validators.required, Validators.email]),
-      position: this.fb.control(null, [Validators.required]),
-      cv: this.fb.control(null, [Validators.required]),
-      icon: this.fb.control(null),
-    });
-
-    this.candidate_form.valueChanges.pipe().subscribe(() => {
-      this.formUpdate.emit(this.candidate_form);
+  reset() {
+    const { firstName, surName, email, position, cv, icon } =
+      this.candidate_details;
+    this.isEditing = this.isCreation;
+    this.form.reset({
+      firstName,
+      surName,
+      email,
+      position,
+      cv: cv?.data ?? null,
+      icon: icon?.data ?? icon ?? null,
     });
   }
 
-  updateForm() {
-    if (this.candidate_form) {
-      this.candidate_form.patchValue({ ...this.candidate_details });
-      this.candidateImg = this.candidate_details.icon;
-      this.candidate_form.disable();
+  async onPickPhoto(event: Event) {
+    try {
+      const icon = await readPickedFile(event, 'image');
+      if (icon) this.form.patchValue({ icon });
+    } catch (error) {
+      this.dialogs.message(error.message, "Can't use this file");
     }
   }
 
-  onUploadFile(event) {
-    if (event.target.files && event.target.files[0]) {
-      let reader = new FileReader();
-      this.loadingService.setLoading(true);
-      reader.onload = (e) => {
-        this.candidate_form.get('cv').patchValue({
-          data: e.target.result,
-        });
+  onSubmit() {
+    this.form.markAllAsTouched();
+    if (this.form.invalid) return;
 
-        this.loadingService.setLoading(false);
-      };
-
-      reader.readAsDataURL(event.target.files[0]);
-    }
-  }
-
-  onUploadCandidateImg(event) {
-    if (event.target.files && event.target.files[0]) {
-      let reader = new FileReader();
-      this.loadingService.setLoading(true);
-      reader.onload = (e) => {
-        this.candidateImg = {
-          data: e.target.result,
-        };
-        this.candidate_form.get('icon').patchValue(this.candidateImg);
-        this.loadingService.setLoading(false);
-      };
-
-      reader.readAsDataURL(event.target.files[0]);
-    }
-  }
-
-  removeFile() {
-    this.cdr.detectChanges();
-    this.candidate_form.get('cv').reset();
-  }
-
-  get getCvValue() {
-    return this.candidate_form.get('cv').value;
+    const { cv, icon, ...candidate } = this.form.getRawValue();
+    const body = new FormData();
+    body.append('candidate', JSON.stringify({ ...candidate, icon }));
+    // The CV is large, so it's only sent when it changed
+    if (cv !== this.candidate_details.cv?.data) body.append('data', cv);
+    this.saved.emit(body);
   }
 }
