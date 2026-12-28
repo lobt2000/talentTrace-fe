@@ -1,4 +1,3 @@
-import { CommonModule } from '@angular/common';
 import { Component, OnInit } from '@angular/core';
 import {
   AbstractControl,
@@ -21,7 +20,7 @@ import { ActivatedRoute } from '@angular/router';
   selector: 'app-manager-registration',
   templateUrl: './manager-registration.component.html',
   styleUrls: ['./manager-registration.component.scss'],
-  imports: [CommonModule, FormsModule, ReactiveFormsModule, MatIconModule],
+  imports: [FormsModule, ReactiveFormsModule, MatIconModule],
 })
 export class ManagerRegistrationComponent implements OnInit {
   formUpdatePass: FormGroup;

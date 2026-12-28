@@ -18,15 +18,16 @@
     [@enterLeaveTrigger]="isOptions ? 'open' : 'closed'"
     [ngClass]="{ fade: isOptions }"
   >
-    <div
-      class="option-block d-flex align-items-center justify-content-start font-size-15 font-w-bold cursor-pointer"
-      *ngFor="let filter of filtersList"
-    >
-      <app-ui-accordion
-        [options]="filter.options"
-        [optionsType]="filter.type"
-        [name]="filter.name"
-      ></app-ui-accordion>
-    </div>
+    @for (filter of filtersList; track filter) {
+      <div
+        class="option-block d-flex align-items-center justify-content-start font-size-15 font-w-bold cursor-pointer"
+      >
+        <app-ui-accordion
+          [options]="filter.options"
+          [optionsType]="filter.type"
+          [name]="filter.name"
+        ></app-ui-accordion>
+      </div>
+    }
   </div>
 </div>

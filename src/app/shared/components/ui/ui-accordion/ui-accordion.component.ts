@@ -1,4 +1,3 @@
-import { CommonModule } from '@angular/common';
 import { Component, Input, OnInit } from '@angular/core';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { MatCheckboxModule } from '@angular/material/checkbox';
@@ -13,7 +12,6 @@ import { MatSelectModule } from '@angular/material/select';
   templateUrl: './ui-accordion.component.html',
   styleUrls: ['./ui-accordion.component.scss'],
   imports: [
-    CommonModule,
     MatIconModule,
     MatExpansionModule,
     MatCheckboxModule,

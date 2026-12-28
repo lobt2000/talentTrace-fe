@@ -35,8 +35,8 @@
     class="card-side-block w-100 colDir justify-content-center align-items-center"
     [ngClass]="{ 'rotate-side': !isOpenOption }"
   >
-    <ng-container *ngIf="!isChangingMember; else changingMember">
-      <ng-container *ngIf="isAvailableUpdate">
+    @if (!isChangingMember) {
+      @if (isAvailableUpdate) {
         <div
           class="action d-flex align-items-center justify-content-center w-100 p-4 font-size-20"
           (click)="onTriggerEvent('CHANGE')"
@@ -44,7 +44,6 @@
           <mat-icon> autorenew </mat-icon>
           <div class="ml-3">Change to another</div>
         </div>
-
         <div
           class="action d-flex align-items-center justify-content-center w-100 p-4 font-size-20"
           (click)="onTriggerEvent('DELETE')"
@@ -52,8 +51,7 @@
           <mat-icon> person_remove </mat-icon>
           <div class="ml-3">Remove from {{ itemTitle }}</div>
         </div>
-      </ng-container>
-
+      }
       <div
         class="action d-flex align-items-center justify-content-center w-100 p-4 font-size-20"
         (click)="onTriggerEvent('SEND_MESSAGE')"
@@ -61,9 +59,7 @@
         <mat-icon> send </mat-icon>
         <div class="ml-3">Write to Jonh</div>
       </div>
-    </ng-container>
-
-    <ng-template #changingMember>
+    } @else {
       <div
         class="action d-flex align-items-center justify-content-center w-100 p-4 font-size-20"
         (click)="onTriggerEvent('ADD')"
@@ -71,6 +67,6 @@
         <mat-icon> add </mat-icon>
         <div class="ml-3">Add to the {{ itemTitle }}</div>
       </div>
-    </ng-template>
+    }
   </div>
 </div>

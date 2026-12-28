@@ -1,4 +1,3 @@
-import { CommonModule } from '@angular/common';
 import {
   Component,
   EventEmitter,
@@ -36,13 +35,7 @@ interface ILookUp {
   templateUrl: './ui-search.component.html',
   styleUrls: ['./ui-search.component.scss'],
   providers: [CONTROL_UI_SEARCH],
-  imports: [
-    CommonModule,
-    FormsModule,
-    ReactiveFormsModule,
-    TranslateModule,
-    MatIconModule,
-  ],
+  imports: [FormsModule, ReactiveFormsModule, TranslateModule, MatIconModule],
 })
 export class UiSearchComponent
   implements OnInit, OnDestroy, ControlValueAccessor

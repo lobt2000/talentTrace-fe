@@ -12,30 +12,29 @@
       </button>
 
       <!-- <button
-        class="compare d-flex align-items-center justify-content-center p-1 cursor-pointer position-relative"
+      class="compare d-flex align-items-center justify-content-center p-1 cursor-pointer position-relative"
       >
-        <mat-icon> widgets </mat-icon>
-        <div class="comparing-count position-absolute">2</div>
-      </button> -->
+      <mat-icon> widgets </mat-icon>
+      <div class="comparing-count position-absolute">2</div>
+    </button> -->
       <!-- <app-ui-filter [filtersList]="filterList"></app-ui-filter> -->
 
       <!-- <app-ui-sort [sortsList]="sortsList"></app-ui-sort> -->
     </div>
   </div>
-  <ng-container *ngIf="candidates?.length; else noItems">
+  @if (candidates?.length) {
     <div class="candidates-body d-flex align-items-start justify-content-start">
-      <app-candidate-card
-        [candidate]="item"
-        [moreOptions]="candidateOption"
-        [vacancyId]="id"
-        *ngFor="let item of candidates"
-        (goToItem)="onGoToCandidate($event)"
-        (triggerAction)="actionTrigger($event, item)"
-      ></app-candidate-card>
+      @for (item of candidates; track item) {
+        <app-candidate-card
+          [candidate]="item"
+          [moreOptions]="candidateOption"
+          [vacancyId]="id"
+          (goToItem)="onGoToCandidate($event)"
+          (triggerAction)="actionTrigger($event, item)"
+        ></app-candidate-card>
+      }
     </div>
-  </ng-container>
-
-  <ng-template #noItems>
+  } @else {
     <div
       class="noItem card-add white d-flex align-items-center colDir justify-content-center position-relative"
     >
@@ -43,5 +42,5 @@
       <h3 class="mb-3">For now you have no item!!!</h3>
       <h3>Please click on PLUS button above</h3>
     </div>
-  </ng-template>
+  }
 </div>

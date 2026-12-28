@@ -10,12 +10,13 @@
   </div>
 </header>
 <main class="mt-20 d-flex align-items-start justify-content-start">
-  <app-person-card
-    *ngFor="let item of filteredItems"
-    class="d-flex"
-    [isChangingMember]="true"
-    [person]="item"
-    [itemTitle]="data.itemTitle"
-    (triggerEvent)="onTriggerEvent($event)"
-  ></app-person-card>
+  @for (item of filteredItems; track item) {
+    <app-person-card
+      class="d-flex"
+      [isChangingMember]="true"
+      [person]="item"
+      [itemTitle]="data.itemTitle"
+      (triggerEvent)="onTriggerEvent($event)"
+    ></app-person-card>
+  }
 </main>

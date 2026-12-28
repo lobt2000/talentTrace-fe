@@ -26,86 +26,84 @@
         </mat-checkbox>
       </div>
 
-      <div
-        class="additional-permission-container d-flex align-items-end"
-        *ngIf="isOpen.vacancies"
-      >
-        <ng-container
-          [formArrayName]="'subpermission'"
-          *ngFor="
-            let item of vacanciesFromSubPermissionArray.controls;
-            let i = index
-          "
-        >
-          <div
-            class="additional-permission d-flex align-items-center justify-content-between"
-            [formGroupName]="i"
-          >
-            <ng-container [ngSwitch]="item.value.type">
-              <ng-container *ngSwitchCase="'checkbox'">
-                <p>{{ item.value.name }}</p>
-                <mat-checkbox
-                  class="permission-checkbox additional d-flex align-items-center justify-content-center"
-                  [formControlName]="'checked'"
-                  [color]="'primary'"
-                >
-                </mat-checkbox>
-              </ng-container>
-              <ng-container *ngSwitchCase="'select'">
-                <mat-form-field class="permission w-100 h-80 ml-3 mr-3">
-                  <mat-label>{{ item.value.name }}</mat-label>
-                  <mat-select [formControlName]="'selectValue'">
-                    <mat-option
-                      *ngFor="let option of item.value.options"
-                      [value]="option.name"
+      @if (isOpen.vacancies) {
+        <div class="additional-permission-container d-flex align-items-end">
+          @for (
+            item of vacanciesFromSubPermissionArray.controls;
+            track item;
+            let i = $index
+          ) {
+            <ng-container [formArrayName]="'subpermission'">
+              <div
+                class="additional-permission d-flex align-items-center justify-content-between"
+                [formGroupName]="i"
+              >
+                @switch (item.value.type) {
+                  @case ("checkbox") {
+                    <p>{{ item.value.name }}</p>
+                    <mat-checkbox
+                      class="permission-checkbox additional d-flex align-items-center justify-content-center"
+                      [formControlName]="'checked'"
+                      [color]="'primary'"
                     >
-                      {{ option.name }}
-                    </mat-option>
-                  </mat-select>
-                  <!-- <mat-error *ngIf="item['controls'].selectValue.invalid">
-                                        {{ 'Field is required' | translate }}
-                                    </mat-error> -->
-                </mat-form-field>
-              </ng-container>
-
-              <ng-container *ngSwitchCase="'multiple-select'">
-                <mat-form-field class="permission w-100 h-80 ml-3 mr-3">
-                  <mat-label>{{ item.value.name }}</mat-label>
-                  <mat-select [formControlName]="'selectValue'" multiple>
-                    <mat-select-trigger>
-                      {{ item.value.selectValue?.[0] || "" }}
-                      <span
-                        *ngIf="
-                          (item['controls'].selectValue.value?.length || 0) > 1
-                        "
-                        class="example-additional-selection"
-                      >
-                        (+{{
-                          (item["controls"].selectValue.value?.length || 0) - 1
-                        }}
-                        {{
-                          item["controls"].selectValue.value?.length === 2
-                            ? "other"
-                            : "others"
-                        }})
-                      </span>
-                    </mat-select-trigger>
-                    <mat-option
-                      *ngFor="let option of item.value.options"
-                      [value]="option.name"
-                      >{{ option.name }}</mat-option
-                    >
-                  </mat-select>
-                  <!-- <mat-error *ngIf="item['controls'].selectValue.invalid">
-                                        {{ 'Field is required' | translate }}
-                                    </mat-error> -->
-                </mat-form-field>
-              </ng-container>
-              <ng-container *ngSwitchDefault></ng-container>
+                    </mat-checkbox>
+                  }
+                  @case ("select") {
+                    <mat-form-field class="permission w-100 h-80 ml-3 mr-3">
+                      <mat-label>{{ item.value.name }}</mat-label>
+                      <mat-select [formControlName]="'selectValue'">
+                        @for (option of item.value.options; track option) {
+                          <mat-option [value]="option.name">
+                            {{ option.name }}
+                          </mat-option>
+                        }
+                      </mat-select>
+                      <!-- <mat-error *ngIf="item['controls'].selectValue.invalid">
+                      {{ 'Field is required' | translate }}
+                    </mat-error> -->
+                    </mat-form-field>
+                  }
+                  @case ("multiple-select") {
+                    <mat-form-field class="permission w-100 h-80 ml-3 mr-3">
+                      <mat-label>{{ item.value.name }}</mat-label>
+                      <mat-select [formControlName]="'selectValue'" multiple>
+                        <mat-select-trigger>
+                          {{ item.value.selectValue?.[0] || "" }}
+                          @if (
+                            (item["controls"].selectValue.value?.length || 0) >
+                            1
+                          ) {
+                            <span class="example-additional-selection">
+                              (+{{
+                                (item["controls"].selectValue.value?.length ||
+                                  0) - 1
+                              }}
+                              {{
+                                item["controls"].selectValue.value?.length === 2
+                                  ? "other"
+                                  : "others"
+                              }})
+                            </span>
+                          }
+                        </mat-select-trigger>
+                        @for (option of item.value.options; track option) {
+                          <mat-option [value]="option.name">{{
+                            option.name
+                          }}</mat-option>
+                        }
+                      </mat-select>
+                      <!-- <mat-error *ngIf="item['controls'].selectValue.invalid">
+                      {{ 'Field is required' | translate }}
+                    </mat-error> -->
+                    </mat-form-field>
+                  }
+                  @default {}
+                }
+              </div>
             </ng-container>
-          </div>
-        </ng-container>
-      </div>
+          }
+        </div>
+      }
     </div>
     <div class="permissions-block" [formGroupName]="'members'">
       <div
@@ -124,86 +122,84 @@
         </mat-checkbox>
       </div>
 
-      <div
-        class="additional-permission-container d-flex align-items-end"
-        *ngIf="isOpen.members"
-      >
-        <ng-container
-          [formArrayName]="'subpermission'"
-          *ngFor="
-            let item of membersFromSubPermissionArray.controls;
-            let i = index
-          "
-        >
-          <div
-            class="additional-permission d-flex align-items-center justify-content-between"
-            [formGroupName]="i"
-          >
-            <ng-container [ngSwitch]="item.value.type">
-              <ng-container *ngSwitchCase="'checkbox'">
-                <p>{{ item.value.name }}</p>
-                <mat-checkbox
-                  class="permission-checkbox additional d-flex align-items-center justify-content-center"
-                  [formControlName]="'checked'"
-                  [color]="'primary'"
-                >
-                </mat-checkbox>
-              </ng-container>
-              <ng-container *ngSwitchCase="'select'">
-                <mat-form-field class="permission w-100 h-80 ml-3 mr-3">
-                  <mat-label>{{ item.value.name }}</mat-label>
-                  <mat-select [formControlName]="'selectValue'">
-                    <mat-option
-                      *ngFor="let option of item.value.options"
-                      [value]="option.name"
+      @if (isOpen.members) {
+        <div class="additional-permission-container d-flex align-items-end">
+          @for (
+            item of membersFromSubPermissionArray.controls;
+            track item;
+            let i = $index
+          ) {
+            <ng-container [formArrayName]="'subpermission'">
+              <div
+                class="additional-permission d-flex align-items-center justify-content-between"
+                [formGroupName]="i"
+              >
+                @switch (item.value.type) {
+                  @case ("checkbox") {
+                    <p>{{ item.value.name }}</p>
+                    <mat-checkbox
+                      class="permission-checkbox additional d-flex align-items-center justify-content-center"
+                      [formControlName]="'checked'"
+                      [color]="'primary'"
                     >
-                      {{ option.name }}
-                    </mat-option>
-                  </mat-select>
-                  <!-- <mat-error *ngIf="item['controls'].selectValue.invalid">
-                                        {{ 'Field is required' | translate }}
-                                    </mat-error> -->
-                </mat-form-field>
-              </ng-container>
-              <ng-container *ngSwitchCase="'multiple-select'">
-                <mat-form-field class="permission w-100 h-80 ml-3 mr-3">
-                  <mat-label>{{ item.value.name }}</mat-label>
-                  <mat-select [formControlName]="'selectValue'" multiple>
-                    <mat-select-trigger>
-                      {{ item.value.selectValue?.[0] || "" }}
-                      <span
-                        *ngIf="
-                          (item['controls'].selectValue.value?.length || 0) > 1
-                        "
-                        class="example-additional-selection"
-                      >
-                        (+{{
-                          (item["controls"].selectValue.value?.length || 0) - 1
-                        }}
-                        {{
-                          item["controls"].selectValue.value?.length === 2
-                            ? "other"
-                            : "others"
-                        }})
-                      </span>
-                    </mat-select-trigger>
-                    <mat-option
-                      *ngFor="let option of item.value.options"
-                      [value]="option.name"
-                      >{{ option.name }}</mat-option
-                    >
-                  </mat-select>
-                  <!-- <mat-error *ngIf="item['controls'].selectValue.invalid">
-                                        {{ 'Field is required' | translate }}
-                                    </mat-error> -->
-                </mat-form-field>
-              </ng-container>
-
-              <ng-container *ngSwitchDefault></ng-container>
+                    </mat-checkbox>
+                  }
+                  @case ("select") {
+                    <mat-form-field class="permission w-100 h-80 ml-3 mr-3">
+                      <mat-label>{{ item.value.name }}</mat-label>
+                      <mat-select [formControlName]="'selectValue'">
+                        @for (option of item.value.options; track option) {
+                          <mat-option [value]="option.name">
+                            {{ option.name }}
+                          </mat-option>
+                        }
+                      </mat-select>
+                      <!-- <mat-error *ngIf="item['controls'].selectValue.invalid">
+                    {{ 'Field is required' | translate }}
+                  </mat-error> -->
+                    </mat-form-field>
+                  }
+                  @case ("multiple-select") {
+                    <mat-form-field class="permission w-100 h-80 ml-3 mr-3">
+                      <mat-label>{{ item.value.name }}</mat-label>
+                      <mat-select [formControlName]="'selectValue'" multiple>
+                        <mat-select-trigger>
+                          {{ item.value.selectValue?.[0] || "" }}
+                          @if (
+                            (item["controls"].selectValue.value?.length || 0) >
+                            1
+                          ) {
+                            <span class="example-additional-selection">
+                              (+{{
+                                (item["controls"].selectValue.value?.length ||
+                                  0) - 1
+                              }}
+                              {{
+                                item["controls"].selectValue.value?.length === 2
+                                  ? "other"
+                                  : "others"
+                              }})
+                            </span>
+                          }
+                        </mat-select-trigger>
+                        @for (option of item.value.options; track option) {
+                          <mat-option [value]="option.name">{{
+                            option.name
+                          }}</mat-option>
+                        }
+                      </mat-select>
+                      <!-- <mat-error *ngIf="item['controls'].selectValue.invalid">
+                    {{ 'Field is required' | translate }}
+                  </mat-error> -->
+                    </mat-form-field>
+                  }
+                  @default {}
+                }
+              </div>
             </ng-container>
-          </div>
-        </ng-container>
-      </div>
+          }
+        </div>
+      }
     </div>
   </div>
 </div>

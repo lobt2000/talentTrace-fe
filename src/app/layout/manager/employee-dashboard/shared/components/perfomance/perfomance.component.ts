@@ -1,5 +1,5 @@
 import { Component, Input, OnDestroy, OnInit } from '@angular/core';
-import { CommonModule } from '@angular/common';
+
 import { UiSearchComponent } from 'src/app/shared/components/ui/ui-search/ui-search.component';
 import { CandidateCardComponent } from 'src/app/shared/components/candidate-card/candidate-card.component';
 import { MatIconModule } from '@angular/material/icon';
@@ -17,7 +17,6 @@ import { CommonUrls } from 'src/app/shared/constansts/common/common.constants';
 @Component({
   selector: 'app-perfomance',
   imports: [
-    CommonModule,
     UiSearchComponent,
     CandidateCardComponent,
     MatIconModule,

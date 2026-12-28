@@ -6,21 +6,19 @@
     <div class="form-block">
       <label for="">Email address</label>
       <input type="text" placeholder="Email" [formControlName]="'email'" />
-      <span
-        class="default-input-error-message"
-        *ngIf="
-          form.get('email').hasError('email') &&
-          !form.get('email').hasError('required')
-        "
-      >
-        Please enter a valid email address
-      </span>
-      <span
-        class="default-input-error-message"
-        *ngIf="form.get('email').hasError('required')"
-      >
-        Email is <strong>required</strong>
-      </span>
+      @if (
+        form.get("email").hasError("email") &&
+        !form.get("email").hasError("required")
+      ) {
+        <span class="default-input-error-message">
+          Please enter a valid email address
+        </span>
+      }
+      @if (form.get("email").hasError("required")) {
+        <span class="default-input-error-message">
+          Email is <strong>required</strong>
+        </span>
+      }
     </div>
     <div class="form-block">
       <label for="">Password</label>
@@ -29,45 +27,44 @@
         placeholder="Password"
         [formControlName]="'password'"
       />
-      <span
-        class="default-input-error-message"
-        *ngIf="
-          form.get('password').hasError('pattern') &&
-          !form.get('password').hasError('required')
-        "
-      >
-        * Width 8-30, At least one: upper & lower letter, number, special sympol
-      </span>
-      <span
-        class="default-input-error-message"
-        *ngIf="form.get('password').hasError('required')"
-      >
-        Password is <strong>required</strong>
-      </span>
+      @if (
+        form.get("password").hasError("pattern") &&
+        !form.get("password").hasError("required")
+      ) {
+        <span class="default-input-error-message">
+          * Width 8-30, At least one: upper & lower letter, number, special
+          sympol
+        </span>
+      }
+      @if (form.get("password").hasError("required")) {
+        <span class="default-input-error-message">
+          Password is <strong>required</strong>
+        </span>
+      }
     </div>
-    <div class="form-block" *ngIf="typeOfUser == 'user'">
-      <label for="">Company Email address</label>
-      <input
-        type="text"
-        placeholder="Company Email"
-        [formControlName]="'companyEmail'"
-      />
-      <span
-        class="default-input-error-message"
-        *ngIf="
-          form.get('companyEmail').hasError('email') &&
-          !form.get('companyEmail').hasError('required')
-        "
-      >
-        Please enter a valid email address
-      </span>
-      <span
-        class="default-input-error-message"
-        *ngIf="form.get('companyEmail').hasError('required')"
-      >
-        Company Email is <strong>required</strong>
-      </span>
-    </div>
+    @if (typeOfUser == "user") {
+      <div class="form-block">
+        <label for="">Company Email address</label>
+        <input
+          type="text"
+          placeholder="Company Email"
+          [formControlName]="'companyEmail'"
+        />
+        @if (
+          form.get("companyEmail").hasError("email") &&
+          !form.get("companyEmail").hasError("required")
+        ) {
+          <span class="default-input-error-message">
+            Please enter a valid email address
+          </span>
+        }
+        @if (form.get("companyEmail").hasError("required")) {
+          <span class="default-input-error-message">
+            Company Email is <strong>required</strong>
+          </span>
+        }
+      </div>
+    }
   </div>
   <p class="forget-password" [routerLink]="['/forgot-password']">
     Forget password?

@@ -1,4 +1,3 @@
-import { CommonModule } from '@angular/common';
 import {
   Component,
   EventEmitter,
@@ -19,7 +18,7 @@ import { PageActions } from 'src/app/shared/constansts/page-actions.model';
   selector: 'app-general-feedback',
   templateUrl: './general-feedback.component.html',
   styleUrls: ['./general-feedback.component.scss'],
-  imports: [CommonModule, PdfViewerModule, TranslateModule, MatIconModule],
+  imports: [PdfViewerModule, TranslateModule, MatIconModule],
 })
 export class GeneralFeedbackComponent implements OnInit, OnDestroy {
   @Input() feedback;

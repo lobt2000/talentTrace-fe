@@ -10,10 +10,9 @@
     <ng-content select="[decriptionText]"></ng-content>
   </div>
 
-  <div
-    class="actions d-flex align-items-center justify-content-around"
-    *ngIf="withButtons"
-  >
-    <ng-content select="[buttons]"></ng-content>
-  </div>
+  @if (withButtons) {
+    <div class="actions d-flex align-items-center justify-content-around">
+      <ng-content select="[buttons]"></ng-content>
+    </div>
+  }
 </div>

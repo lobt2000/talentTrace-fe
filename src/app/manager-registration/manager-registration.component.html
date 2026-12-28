@@ -27,25 +27,23 @@
           }}</mat-icon>
         </button>
         <!-- <div class="password-info">
-                  <mat-icon>help</mat-icon>
-                  <div class="password-info-layer"></div>
-                </div> -->
-        <mat-error
-          class="default-input-error-message"
-          *ngIf="
-            formUpdatePass.get('password').hasError('pattern') &&
-            !formUpdatePass.get('password').hasError('required')
-          "
-        >
-          * Width 8-30, At least one: upper & lower letter, number, special
-          sympol
-        </mat-error>
-        <mat-error
-          class="default-input-error-message"
-          *ngIf="formUpdatePass.get('password').hasError('required')"
-        >
-          Password is <strong>required</strong>
-        </mat-error>
+        <mat-icon>help</mat-icon>
+        <div class="password-info-layer"></div>
+      </div> -->
+        @if (
+          formUpdatePass.get("password").hasError("pattern") &&
+          !formUpdatePass.get("password").hasError("required")
+        ) {
+          <mat-error class="default-input-error-message">
+            * Width 8-30, At least one: upper & lower letter, number, special
+            sympol
+          </mat-error>
+        }
+        @if (formUpdatePass.get("password").hasError("required")) {
+          <mat-error class="default-input-error-message">
+            Password is <strong>required</strong>
+          </mat-error>
+        }
       </div>
       <div class="default-formField" appearance="fill">
         <input
@@ -68,32 +66,29 @@
             hideConfirmPass ? "visibility_off" : "visibility"
           }}</mat-icon>
         </button>
-        <mat-error
-          class="default-input-error-message"
-          *ngIf="
-            formUpdatePass.get('confirmPassword').hasError('pattern') &&
-            !formUpdatePass.get('confirmPassword').hasError('required')
-          "
-        >
-          * Width 8-30, At least one: upper & lower letter, number, special
-          sympol
-        </mat-error>
-        <mat-error
-          class="default-input-error-message"
-          *ngIf="
-            formUpdatePass.get('confirmPassword').hasError('notmatch') &&
-            !formUpdatePass.get('confirmPassword').hasError('pattern') &&
-            !formUpdatePass.get('confirmPassword').hasError('required')
-          "
-        >
-          Please enter a valid confirm password
-        </mat-error>
-        <mat-error
-          class="default-input-error-message"
-          *ngIf="formUpdatePass.get('confirmPassword').hasError('required')"
-        >
-          Confirm Password is <strong>required</strong>
-        </mat-error>
+        @if (
+          formUpdatePass.get("confirmPassword").hasError("pattern") &&
+          !formUpdatePass.get("confirmPassword").hasError("required")
+        ) {
+          <mat-error class="default-input-error-message">
+            * Width 8-30, At least one: upper & lower letter, number, special
+            sympol
+          </mat-error>
+        }
+        @if (
+          formUpdatePass.get("confirmPassword").hasError("notmatch") &&
+          !formUpdatePass.get("confirmPassword").hasError("pattern") &&
+          !formUpdatePass.get("confirmPassword").hasError("required")
+        ) {
+          <mat-error class="default-input-error-message">
+            Please enter a valid confirm password
+          </mat-error>
+        }
+        @if (formUpdatePass.get("confirmPassword").hasError("required")) {
+          <mat-error class="default-input-error-message">
+            Confirm Password is <strong>required</strong>
+          </mat-error>
+        }
       </div>
     </form>
 

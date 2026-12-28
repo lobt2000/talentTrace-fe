@@ -10,7 +10,7 @@ import {
   Validators,
 } from '@angular/forms';
 import { UserType } from '../../constansts/user-type.model';
-import { CommonModule } from '@angular/common';
+
 import { MatStepperModule } from '@angular/material/stepper';
 import { MatIconModule } from '@angular/material/icon';
 import { MatButtonModule } from '@angular/material/button';
@@ -20,7 +20,6 @@ import { MatButtonModule } from '@angular/material/button';
   templateUrl: './signUp.component.html',
   styleUrls: ['./signUp.component.scss'],
   imports: [
-    CommonModule,
     ReactiveFormsModule,
     FormsModule,
     MatStepperModule,

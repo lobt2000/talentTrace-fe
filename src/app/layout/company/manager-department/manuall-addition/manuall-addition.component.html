@@ -8,34 +8,38 @@
       }}
     </h3>
     <div class="col-4 d-flex align-items-center justify-content-end">
-      <button
-        class="default-stepper-button btn-default-green"
-        *ngIf="isCreationScrean"
-        (click)="onSubmit()"
-      >
-        {{ "Save" | translate }}
-      </button>
-      <button
-        class="default-stepper-button btn-default-red"
-        *ngIf="isCreationScrean && defaultQueryParams.id"
-        (click)="onCancel()"
-      >
-        {{ "Cancel" | translate }}
-      </button>
-      <button
-        class="default-stepper-button btn-default-green"
-        *ngIf="!isCreationScrean"
-        (click)="changeScrean()"
-      >
-        {{ "Edit" | translate }}
-      </button>
-      <button
-        *ngIf="!isCreationScrean"
-        class="default-stepper-button btn-default-red"
-        (click)="onDelete()"
-      >
-        {{ "Delete" | translate }}
-      </button>
+      @if (isCreationScrean) {
+        <button
+          class="default-stepper-button btn-default-green"
+          (click)="onSubmit()"
+        >
+          {{ "Save" | translate }}
+        </button>
+      }
+      @if (isCreationScrean && defaultQueryParams.id) {
+        <button
+          class="default-stepper-button btn-default-red"
+          (click)="onCancel()"
+        >
+          {{ "Cancel" | translate }}
+        </button>
+      }
+      @if (!isCreationScrean) {
+        <button
+          class="default-stepper-button btn-default-green"
+          (click)="changeScrean()"
+        >
+          {{ "Edit" | translate }}
+        </button>
+      }
+      @if (!isCreationScrean) {
+        <button
+          class="default-stepper-button btn-default-red"
+          (click)="onDelete()"
+        >
+          {{ "Delete" | translate }}
+        </button>
+      }
     </div>
   </div>
 
@@ -47,16 +51,16 @@
       (updateFormValue)="onUpdateFormValue($event)"
     >
       <!-- <ng-container permissions>
-        <div class="row w-100 align-items-center justify-content-center position-relative">
-          <button class="default-stepper-button btn-blue" (click)="openPermissionsModal()">
-            {{ "Permissions" | translate }}
-          </button>
-          <div class="default-input-error-message position-absolute bottom--20"
-            *ngIf="form.get('permissions').hasError('required')">
-            Permissions is <strong>required</strong>
-          </div>
+      <div class="row w-100 align-items-center justify-content-center position-relative">
+        <button class="default-stepper-button btn-blue" (click)="openPermissionsModal()">
+          {{ "Permissions" | translate }}
+        </button>
+        <div class="default-input-error-message position-absolute bottom--20"
+          *ngIf="form.get('permissions').hasError('required')">
+          Permissions is <strong>required</strong>
         </div>
-      </ng-container> -->
+      </div>
+    </ng-container> -->
     </app-general-info-profile>
   </div>
 </div>

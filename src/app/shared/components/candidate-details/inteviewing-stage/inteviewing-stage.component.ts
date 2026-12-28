@@ -1,4 +1,3 @@
-import { CommonModule } from '@angular/common';
 import {
   Component,
   Input,
@@ -46,7 +45,6 @@ import { PermissionService } from 'src/app/service/permission.service';
   templateUrl: './inteviewing-stage.component.html',
   styleUrls: ['./inteviewing-stage.component.scss'],
   imports: [
-    CommonModule,
     CommentsComponent,
     MatIconModule,
     UiDerfaultAccordionComponent,

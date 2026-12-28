@@ -7,7 +7,7 @@ import {
   Output,
 } from '@angular/core';
 import { IOptions } from '../../interfaces/options.interface';
-import { CommonModule } from '@angular/common';
+
 import { MatIconModule } from '@angular/material/icon';
 import { MoreOptionsComponent } from '../more-options/more-options.component';
 import { UiProgressComponent } from '../ui/ui-progress/ui-progress.component';
@@ -15,12 +15,7 @@ import { PageActions } from '../../constansts/page-actions.model';
 
 @Component({
   selector: 'app-candidate-card',
-  imports: [
-    CommonModule,
-    MatIconModule,
-    MoreOptionsComponent,
-    UiProgressComponent,
-  ],
+  imports: [MatIconModule, MoreOptionsComponent, UiProgressComponent],
   templateUrl: './candidate-card.component.html',
   styleUrls: ['./candidate-card.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,

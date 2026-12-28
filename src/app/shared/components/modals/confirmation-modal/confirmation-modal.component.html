@@ -10,18 +10,17 @@
 <p class="font-size-18 white">{{ data.text }}</p>
 
 <div class="action w-100 d-flex align-items-center justify-content-around p-3">
-  <button
-    class="default-stepper-button btn-default-green"
-    *ngIf="!data.withoutButtonOkay"
-    (click)="onClose(true)"
-  >
-    Okay
-  </button>
-  <button
-    class="default-stepper-button btn-default-red"
-    *ngIf="!data.withoutButtonCancel"
-    (click)="onClose()"
-  >
-    Cancel
-  </button>
+  @if (!data.withoutButtonOkay) {
+    <button
+      class="default-stepper-button btn-default-green"
+      (click)="onClose(true)"
+    >
+      Okay
+    </button>
+  }
+  @if (!data.withoutButtonCancel) {
+    <button class="default-stepper-button btn-default-red" (click)="onClose()">
+      Cancel
+    </button>
+  }
 </div>

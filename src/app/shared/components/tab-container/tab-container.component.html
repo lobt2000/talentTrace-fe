@@ -34,20 +34,22 @@
     [ngClass]="{ 'show active': activeTab == 'user' }"
     id="sign-in-user"
   >
-    <ng-container *ngIf="activeTab == 'user'">
-      <ng-container [ngSwitch]="typeOfAction">
-        <app-signIn
-          [typeOfUser]="'user'"
-          *ngSwitchCase="'login'"
-          (formValue)="onGetFormValue($event)"
-        ></app-signIn>
-        <app-signUp
-          [typeOfUser]="'user'"
-          *ngSwitchCase="'registration'"
-          (formValue)="onGetFormValue($event)"
-        ></app-signUp>
-      </ng-container>
-    </ng-container>
+    @if (activeTab == "user") {
+      @switch (typeOfAction) {
+        @case ("login") {
+          <app-signIn
+            [typeOfUser]="'user'"
+            (formValue)="onGetFormValue($event)"
+          ></app-signIn>
+        }
+        @case ("registration") {
+          <app-signUp
+            [typeOfUser]="'user'"
+            (formValue)="onGetFormValue($event)"
+          ></app-signUp>
+        }
+      }
+    }
   </div>
   <div
     role="tabpanel"
@@ -55,19 +57,21 @@
     [ngClass]="{ 'show active': activeTab == 'company' }"
     id="sign-in-company"
   >
-    <ng-container *ngIf="activeTab == 'company'">
-      <ng-container [ngSwitch]="typeOfAction">
-        <app-signIn
-          [typeOfUser]="'company'"
-          (formValue)="onGetFormValue($event)"
-          *ngSwitchCase="'login'"
-        ></app-signIn>
-        <app-signUp
-          [typeOfUser]="'company'"
-          (formValue)="onGetFormValue($event)"
-          *ngSwitchCase="'registration'"
-        ></app-signUp>
-      </ng-container>
-    </ng-container>
+    @if (activeTab == "company") {
+      @switch (typeOfAction) {
+        @case ("login") {
+          <app-signIn
+            [typeOfUser]="'company'"
+            (formValue)="onGetFormValue($event)"
+          ></app-signIn>
+        }
+        @case ("registration") {
+          <app-signUp
+            [typeOfUser]="'company'"
+            (formValue)="onGetFormValue($event)"
+          ></app-signUp>
+        }
+      }
+    }
   </div>
 </div>

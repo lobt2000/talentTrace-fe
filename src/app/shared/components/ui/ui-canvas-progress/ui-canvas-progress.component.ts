@@ -9,11 +9,10 @@ import {
   SimpleChanges,
   ViewChild,
 } from '@angular/core';
-import { CommonModule } from '@angular/common';
 
 @Component({
   selector: 'app-ui-canvas-progress',
-  imports: [CommonModule],
+  imports: [],
   templateUrl: './ui-canvas-progress.component.html',
   styleUrls: ['./ui-canvas-progress.component.scss'],
 })

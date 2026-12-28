@@ -1,4 +1,4 @@
-<ng-container *ngIf="typeOfUser == 'user'; else defaultForm">
+@if (typeOfUser == "user") {
   <div class="signIn-form">
     <mat-stepper
       class="user-stepper-container"
@@ -21,21 +21,19 @@
               required
             />
             <mat-label class="default-label">Email</mat-label>
-            <mat-error
-              class="default-input-error-message"
-              *ngIf="
-                formEmail.get('email').hasError('email') &&
-                !formEmail.get('email').hasError('required')
-              "
-            >
-              Please enter a valid email address
-            </mat-error>
-            <mat-error
-              class="default-input-error-message"
-              *ngIf="formEmail.get('email').hasError('required')"
-            >
-              Email is <strong>required</strong>
-            </mat-error>
+            @if (
+              formEmail.get("email").hasError("email") &&
+              !formEmail.get("email").hasError("required")
+            ) {
+              <mat-error class="default-input-error-message">
+                Please enter a valid email address
+              </mat-error>
+            }
+            @if (formEmail.get("email").hasError("required")) {
+              <mat-error class="default-input-error-message">
+                Email is <strong>required</strong>
+              </mat-error>
+            }
           </div>
           <div class="default-formField" appearance="fill">
             <input
@@ -45,21 +43,19 @@
               required
             />
             <mat-label class="default-label">Company Email</mat-label>
-            <mat-error
-              class="default-input-error-message"
-              *ngIf="
-                formEmail.get('companyEmail').hasError('companyEmail') &&
-                !formEmail.get('companyEmail').hasError('required')
-              "
-            >
-              Please enter a valid email address
-            </mat-error>
-            <mat-error
-              class="default-input-error-message"
-              *ngIf="formEmail.get('companyEmail').hasError('required')"
-            >
-              Company Email is <strong>required</strong>
-            </mat-error>
+            @if (
+              formEmail.get("companyEmail").hasError("companyEmail") &&
+              !formEmail.get("companyEmail").hasError("required")
+            ) {
+              <mat-error class="default-input-error-message">
+                Please enter a valid email address
+              </mat-error>
+            }
+            @if (formEmail.get("companyEmail").hasError("required")) {
+              <mat-error class="default-input-error-message">
+                Company Email is <strong>required</strong>
+              </mat-error>
+            }
           </div>
           <div class="default-stepper-button-block">
             <button
@@ -101,25 +97,23 @@
               }}</mat-icon>
             </button>
             <!-- <div class="password-info">
-              <mat-icon>help</mat-icon>
-              <div class="password-info-layer"></div>
-            </div> -->
-            <mat-error
-              class="default-input-error-message"
-              *ngIf="
-                formPassword.get('password').hasError('pattern') &&
-                !formPassword.get('password').hasError('required')
-              "
-            >
-              * Width 8-30, At least one: upper & lower letter, number, special
-              sympol
-            </mat-error>
-            <mat-error
-              class="default-input-error-message"
-              *ngIf="formPassword.get('password').hasError('required')"
-            >
-              Password is <strong>required</strong>
-            </mat-error>
+                <mat-icon>help</mat-icon>
+                <div class="password-info-layer"></div>
+              </div> -->
+            @if (
+              formPassword.get("password").hasError("pattern") &&
+              !formPassword.get("password").hasError("required")
+            ) {
+              <mat-error class="default-input-error-message">
+                * Width 8-30, At least one: upper & lower letter, number,
+                special sympol
+              </mat-error>
+            }
+            @if (formPassword.get("password").hasError("required")) {
+              <mat-error class="default-input-error-message">
+                Password is <strong>required</strong>
+              </mat-error>
+            }
           </div>
           <div class="default-formField" appearance="fill">
             <input
@@ -142,32 +136,29 @@
                 hideConfirmPass ? "visibility_off" : "visibility"
               }}</mat-icon>
             </button>
-            <mat-error
-              class="default-input-error-message"
-              *ngIf="
-                formPassword.get('confirmPassword').hasError('pattern') &&
-                !formPassword.get('confirmPassword').hasError('required')
-              "
-            >
-              * Width 8-30, At least one: upper & lower letter, number, special
-              sympol
-            </mat-error>
-            <mat-error
-              class="default-input-error-message"
-              *ngIf="
-                formPassword.get('confirmPassword').hasError('notmatch') &&
-                !formPassword.get('confirmPassword').hasError('pattern') &&
-                !formPassword.get('confirmPassword').hasError('required')
-              "
-            >
-              Please enter a valid confirm password
-            </mat-error>
-            <mat-error
-              class="default-input-error-message"
-              *ngIf="formPassword.get('confirmPassword').hasError('required')"
-            >
-              Confirm Password is <strong>required</strong>
-            </mat-error>
+            @if (
+              formPassword.get("confirmPassword").hasError("pattern") &&
+              !formPassword.get("confirmPassword").hasError("required")
+            ) {
+              <mat-error class="default-input-error-message">
+                * Width 8-30, At least one: upper & lower letter, number,
+                special sympol
+              </mat-error>
+            }
+            @if (
+              formPassword.get("confirmPassword").hasError("notmatch") &&
+              !formPassword.get("confirmPassword").hasError("pattern") &&
+              !formPassword.get("confirmPassword").hasError("required")
+            ) {
+              <mat-error class="default-input-error-message">
+                Please enter a valid confirm password
+              </mat-error>
+            }
+            @if (formPassword.get("confirmPassword").hasError("required")) {
+              <mat-error class="default-input-error-message">
+                Confirm Password is <strong>required</strong>
+              </mat-error>
+            }
           </div>
           <div class="default-stepper-button-block">
             <button
@@ -222,9 +213,7 @@
       </button>
     </div>
   </div>
-</ng-container>
-
-<ng-template #defaultForm>
+} @else {
   <div class="signIn-form">
     <mat-stepper
       class="user-stepper-container"
@@ -247,21 +236,19 @@
               required
             />
             <mat-label class="default-label">Email</mat-label>
-            <mat-error
-              class="default-input-error-message"
-              *ngIf="
-                formEmail.get('email').hasError('email') &&
-                !formEmail.get('email').hasError('required')
-              "
-            >
-              Please enter a valid email address
-            </mat-error>
-            <mat-error
-              class="default-input-error-message"
-              *ngIf="formEmail.get('email').hasError('required')"
-            >
-              Email is <strong>required</strong>
-            </mat-error>
+            @if (
+              formEmail.get("email").hasError("email") &&
+              !formEmail.get("email").hasError("required")
+            ) {
+              <mat-error class="default-input-error-message">
+                Please enter a valid email address
+              </mat-error>
+            }
+            @if (formEmail.get("email").hasError("required")) {
+              <mat-error class="default-input-error-message">
+                Email is <strong>required</strong>
+              </mat-error>
+            }
           </div>
           <div class="default-stepper-button-block">
             <button
@@ -302,21 +289,19 @@
                 hidePass ? "visibility_off" : "visibility"
               }}</mat-icon>
             </button>
-            <mat-error
-              class="default-input-error-message"
-              *ngIf="
-                formPassword.get('password').hasError('password') &&
-                !formPassword.get('password').hasError('required')
-              "
-            >
-              Please enter a valid password
-            </mat-error>
-            <mat-error
-              class="default-input-error-message"
-              *ngIf="formPassword.get('password').hasError('required')"
-            >
-              Password is <strong>required</strong>
-            </mat-error>
+            @if (
+              formPassword.get("password").hasError("password") &&
+              !formPassword.get("password").hasError("required")
+            ) {
+              <mat-error class="default-input-error-message">
+                Please enter a valid password
+              </mat-error>
+            }
+            @if (formPassword.get("password").hasError("required")) {
+              <mat-error class="default-input-error-message">
+                Password is <strong>required</strong>
+              </mat-error>
+            }
           </div>
           <div class="default-formField" appearance="fill">
             <input
@@ -339,21 +324,19 @@
                 hideConfirmPass ? "visibility_off" : "visibility"
               }}</mat-icon>
             </button>
-            <mat-error
-              class="default-input-error-message"
-              *ngIf="
-                formPassword.get('confirmPassword').hasError('password') &&
-                !formPassword.get('confirmPassword').hasError('required')
-              "
-            >
-              Please enter a valid confirm password
-            </mat-error>
-            <mat-error
-              class="default-input-error-message"
-              *ngIf="formPassword.get('confirmPassword').hasError('required')"
-            >
-              Confirm Password is <strong>required</strong>
-            </mat-error>
+            @if (
+              formPassword.get("confirmPassword").hasError("password") &&
+              !formPassword.get("confirmPassword").hasError("required")
+            ) {
+              <mat-error class="default-input-error-message">
+                Please enter a valid confirm password
+              </mat-error>
+            }
+            @if (formPassword.get("confirmPassword").hasError("required")) {
+              <mat-error class="default-input-error-message">
+                Confirm Password is <strong>required</strong>
+              </mat-error>
+            }
           </div>
           <div class="default-stepper-button-block">
             <button
@@ -408,4 +391,4 @@
       </button>
     </div>
   </div>
-</ng-template>
+}

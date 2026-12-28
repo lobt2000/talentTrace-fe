@@ -1,4 +1,3 @@
-import { CommonModule } from '@angular/common';
 import { Component } from '@angular/core';
 import { MatIconModule } from '@angular/material/icon';
 
@@ -6,6 +5,6 @@ import { MatIconModule } from '@angular/material/icon';
   selector: 'app-comments',
   templateUrl: './comments.component.html',
   styleUrls: ['./comments.component.scss'],
-  imports: [CommonModule, MatIconModule],
+  imports: [MatIconModule],
 })
 export class CommentsComponent {}

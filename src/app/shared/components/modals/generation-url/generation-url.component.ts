@@ -6,7 +6,7 @@ import {
   MatDialogRef,
 } from '@angular/material/dialog';
 import { TranslateService } from '@ngx-translate/core';
-import { CommonModule } from '@angular/common';
+
 import { ClipboardModule } from '@angular/cdk/clipboard';
 import { MatIconModule } from '@angular/material/icon';
 
@@ -14,7 +14,7 @@ import { MatIconModule } from '@angular/material/icon';
   selector: 'app-generation-url',
   templateUrl: './generation-url.component.html',
   styleUrls: ['./generation-url.component.scss'],
-  imports: [CommonModule, MatDialogModule, ClipboardModule, MatIconModule],
+  imports: [MatDialogModule, ClipboardModule, MatIconModule],
 })
 export class GenerationUrlComponent
   extends BaseModalComponent

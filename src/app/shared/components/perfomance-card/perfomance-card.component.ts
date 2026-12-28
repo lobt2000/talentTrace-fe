@@ -6,7 +6,7 @@ import {
   Output,
 } from '@angular/core';
 import { IOptions } from '../../interfaces/options.interface';
-import { CommonModule } from '@angular/common';
+
 import { MoreOptionsComponent } from '../more-options/more-options.component';
 import { MatIconModule } from '@angular/material/icon';
 import { UiProgressComponent } from '../ui/ui-progress/ui-progress.component';
@@ -15,12 +15,7 @@ import { UiProgressComponent } from '../ui/ui-progress/ui-progress.component';
   selector: 'app-perfomance-card',
   templateUrl: './perfomance-card.component.html',
   styleUrls: ['./perfomance-card.component.scss'],
-  imports: [
-    CommonModule,
-    MatIconModule,
-    MoreOptionsComponent,
-    UiProgressComponent,
-  ],
+  imports: [MatIconModule, MoreOptionsComponent, UiProgressComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class PerfomanceCardComponent {

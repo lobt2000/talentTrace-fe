@@ -1,5 +1,5 @@
 import { Component, Input, OnDestroy, OnInit } from '@angular/core';
-import { AsyncPipe, CommonModule } from '@angular/common';
+import { AsyncPipe } from '@angular/common';
 import {
   ControlValueAccessor,
   FormControl,
@@ -16,7 +16,6 @@ import { Subject, debounceTime, takeUntil } from 'rxjs';
 @Component({
   selector: 'app-ui-autocomplete',
   imports: [
-    CommonModule,
     FormsModule,
     ReactiveFormsModule,
     MatAutocompleteModule,

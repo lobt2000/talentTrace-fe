@@ -13,9 +13,9 @@
       #auto="matAutocomplete"
       [displayWith]="displayFn"
     >
-      <mat-option *ngFor="let option of options" [value]="option">{{
-        getOptionValue(option)
-      }}</mat-option>
+      @for (option of options; track option) {
+        <mat-option [value]="option">{{ getOptionValue(option) }}</mat-option>
+      }
     </mat-autocomplete>
     <mat-error> Please choose an option </mat-error>
   </mat-form-field>

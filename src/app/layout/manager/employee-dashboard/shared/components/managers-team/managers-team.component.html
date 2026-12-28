@@ -2,12 +2,13 @@
   <div
     class="managers-team-body d-flex align-items-start justify-content-start"
   >
-    <app-person-card
-      *ngFor="let item of manager_team"
-      [person]="item"
-      [isAvailableUpdate]="isAvailableUpdate || isCurrManager(item)"
-      (triggerEvent)="onTriggerEvent($event)"
-    ></app-person-card>
+    @for (item of manager_team; track item) {
+      <app-person-card
+        [person]="item"
+        [isAvailableUpdate]="isAvailableUpdate || isCurrManager(item)"
+        (triggerEvent)="onTriggerEvent($event)"
+      ></app-person-card>
+    }
     <div class="card" (click)="onAddMember()">
       <mat-icon
         class="font-size-160 w-100 h-100 d-flex align-items-center justify-content-center white"

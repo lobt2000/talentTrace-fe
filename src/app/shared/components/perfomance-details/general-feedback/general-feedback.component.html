@@ -1,12 +1,9 @@
 <div class="tab-container d-flex align-items-center justify-content-center">
-  <ng-container
-    *ngIf="!feedback?.file?.hasOwnProperty('data'); else defaultScrean"
-  >
+  @if (!feedback?.file?.hasOwnProperty("data")) {
     <div
       class="w-100 uploading-file d-flex colDir align-items-center justify-content-around"
     >
       <mat-icon class="cloud_upload">cloud_upload</mat-icon>
-
       <div class="title">
         <p>{{ "Please upload the candidate CV" | translate }}</p>
         <p>{{ "File should be PDF extention" | translate }}</p>
@@ -20,9 +17,7 @@
         </button>
       </div>
     </div>
-  </ng-container>
-
-  <ng-template #defaultScrean>
+  } @else {
     <div class="w-50 position-relative">
       <pdf-viewer
         [src]="feedback?.file?.data"
@@ -35,17 +30,18 @@
         "
       >
       </pdf-viewer>
-      <button
-        *ngIf="
-          isCreation
-            ? true
-            : feedback?.editMode && feedback?.file?.hasOwnProperty('data')
-        "
-        class="short-info-edit d-flex align-items-center cursor-pointer mr-2 position-absolute top-0 right--65"
-        (click)="removeFile()"
-      >
-        <mat-icon>close</mat-icon>
-      </button>
+      @if (
+        isCreation
+          ? true
+          : feedback?.editMode && feedback?.file?.hasOwnProperty("data")
+      ) {
+        <button
+          class="short-info-edit d-flex align-items-center cursor-pointer mr-2 position-absolute top-0 right--65"
+          (click)="removeFile()"
+        >
+          <mat-icon>close</mat-icon>
+        </button>
+      }
     </div>
-  </ng-template>
+  }
 </div>

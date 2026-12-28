@@ -18,17 +18,18 @@
     [@enterLeaveTrigger]="isOptions ? 'open' : 'closed'"
     [ngClass]="{ fade: isOptions }"
   >
-    <div
-      class="option-block d-flex align-items-center justify-content-start font-size-15 font-w-bold cursor-pointer"
-      *ngFor="let option of optionsList"
-      (click)="triggerAction(option)"
-    >
-      <mat-icon [style.color]="option.icon.color">
-        {{ option.icon.name }}
-      </mat-icon>
-      <div class="ml-3">
-        {{ option.name }}
+    @for (option of optionsList; track option) {
+      <div
+        class="option-block d-flex align-items-center justify-content-start font-size-15 font-w-bold cursor-pointer"
+        (click)="triggerAction(option)"
+      >
+        <mat-icon [style.color]="option.icon.color">
+          {{ option.icon.name }}
+        </mat-icon>
+        <div class="ml-3">
+          {{ option.name }}
+        </div>
       </div>
-    </div>
+    }
   </div>
 </div>

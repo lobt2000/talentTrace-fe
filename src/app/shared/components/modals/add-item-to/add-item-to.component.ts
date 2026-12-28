@@ -1,5 +1,5 @@
 import { Component, Inject, OnInit } from '@angular/core';
-import { CommonModule } from '@angular/common';
+
 import { BaseModalComponent } from '../base-modal.component';
 import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
 import { TranslateService } from '@ngx-translate/core';
@@ -9,7 +9,7 @@ import { MatIconModule } from '@angular/material/icon';
 
 @Component({
   selector: 'app-add-item-to',
-  imports: [CommonModule, PersonCardComponent, MatIconModule],
+  imports: [PersonCardComponent, MatIconModule],
   templateUrl: './add-item-to.component.html',
   styleUrls: ['./add-item-to.component.scss'],
 })

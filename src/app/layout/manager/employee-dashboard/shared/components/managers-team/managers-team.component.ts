@@ -12,14 +12,14 @@ import {
 } from 'src/app/shared/constansts/optionType.model';
 import { EmployeeDashboardService } from '../../../services/employee-dashboard.service';
 import { MatIconModule } from '@angular/material/icon';
-import { CommonModule } from '@angular/common';
+
 import { PersonCardComponent } from 'src/app/layout/manager/vacancy-dashboard/shared/components/person-card/person-card.component';
 
 @Component({
   selector: 'app-managers-team',
   templateUrl: './managers-team.component.html',
   styleUrls: ['./managers-team.component.scss'],
-  imports: [MatIconModule, CommonModule, PersonCardComponent],
+  imports: [MatIconModule, PersonCardComponent],
 })
 export class ManagersTeamComponent implements OnDestroy {
   isOpenOption: boolean = false;

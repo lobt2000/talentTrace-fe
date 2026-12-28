@@ -1,4 +1,3 @@
-import { CommonModule } from '@angular/common';
 import {
   Component,
   Input,
@@ -26,7 +25,6 @@ import { PageActions } from 'src/app/shared/constansts/page-actions.model';
   templateUrl: './candidate-profile.component.html',
   styleUrls: ['./candidate-profile.component.scss'],
   imports: [
-    CommonModule,
     PdfViewerModule,
     MatIconModule,
     TranslateModule,

@@ -6,7 +6,7 @@ import {
   OnInit,
   ViewChild,
 } from '@angular/core';
-import { CommonModule } from '@angular/common';
+
 import { SharedModule } from '../../shared.module';
 import { IBreadcrumb } from '../../interfaces/ui-breadcrumbs.interface';
 import {
@@ -34,7 +34,6 @@ import { PermissionService } from 'src/app/service/permission.service';
 @Component({
   selector: 'app-candidate-details',
   imports: [
-    CommonModule,
     SharedModule,
     MatStepperModule,
     MatTabsModule,
