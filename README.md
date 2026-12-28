@@ -1,4 +1,8 @@
-# VocationRate
+# TalentTrace: client
+
+Web client for TalentTrace, an HR platform for managing candidates and employees: assessments, vacancies and meetings.
+
+**Stack:** Angular 16, TypeScript. Server: [talentTrace-be](https://github.com/lobt2000/talentTrace-be)
 
 This project was generated with [Angular CLI](https://github.com/angular/angular-cli) version 13.1.1.
 
