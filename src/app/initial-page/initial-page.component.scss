@@ -1,5 +1,4 @@
-@import "../../assets/style/mixins";
-@import "../../assets/style/variables";
+@use "tools" as *;
 
 .initial-container {
   @include size(100%, 100vh);

@@ -1,4 +1,4 @@
-@import "../../../../../assets/style/ui";
+@use "tools" as *;
 
 :host::ng-deep {
   transition: all ease-in-out 0.3s;

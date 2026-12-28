@@ -1,4 +1,4 @@
-@import "../../../../../assets/style/ui";
+@use "tools" as *;
 
 .page-content {
   @include size(calc(100vw - 350px), calc(100vh - 150px));

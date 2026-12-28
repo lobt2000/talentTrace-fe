@@ -1,5 +1,4 @@
-@import "../mixins";
-@import "../variables";
+@use "../tools" as *;
 
 .default-button {
   @include size(40%, 40px);

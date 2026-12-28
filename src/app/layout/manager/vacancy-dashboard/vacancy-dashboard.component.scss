@@ -1,4 +1,4 @@
-@import "../../../../assets/style/ui";
+@use "tools" as *;
 
 .vacancies-list {
   @include size(40%, 100%);

@@ -1,7 +1,4 @@
-@import "../../assets/style/ui";
-@import "../../assets/style/mixins";
-@import "../../assets/style/variables";
-@import "../../assets/style/elements/buttons";
+@use "tools" as *;
 
 .login-block {
   @include flex-box(column, nowrap, center, center);

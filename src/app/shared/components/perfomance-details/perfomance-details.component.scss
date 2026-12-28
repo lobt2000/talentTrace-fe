@@ -1,4 +1,4 @@
-@import "../../../../assets/style/ui";
+@use "tools" as *;
 
 :host {
   transition: all 0.3s ease-in-out;

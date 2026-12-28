@@ -1,5 +1,4 @@
-@import "../mixins";
-@import "../variables";
+@use "../tools" as *;
 
 form {
   @include flex-box(column, nowrap, initial, center);

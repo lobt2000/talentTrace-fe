@@ -1,4 +1,4 @@
-@import "../../../../../assets/style/ui";
+@use "tools" as *;
 
 .managers-list {
   @include size(48%, 100%);

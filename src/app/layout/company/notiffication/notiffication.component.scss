@@ -1,4 +1,4 @@
-@import "../../../../assets/style/ui";
+@use "tools" as *;
 
 .notiffication-date {
   @include size(150px, 50px);

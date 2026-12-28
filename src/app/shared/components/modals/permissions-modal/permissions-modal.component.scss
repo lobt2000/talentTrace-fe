@@ -1,4 +1,4 @@
-@import "../../../../../assets/style/ui";
+@use "tools" as *;
 
 .header {
   @include size(100%, 50px);

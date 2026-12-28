@@ -1,4 +1,4 @@
-@import "../../../../../assets/style/ui";
+@use "tools" as *;
 
 .actions {
   @include size(fit-content, auto);

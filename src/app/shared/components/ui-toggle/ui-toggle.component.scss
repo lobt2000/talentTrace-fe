@@ -1,5 +1,4 @@
-@import "../../../../assets/style/mixins";
-@import "../../../../assets/style/variables";
+@use "tools" as *;
 
 .toggle-button {
   @include size(50px, 20px);

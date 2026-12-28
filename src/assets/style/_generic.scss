@@ -1,4 +1,8 @@
-$rangeOfNumber: ();
+// Values the templates use. Add one here before using a new class.
+$rangeOfNumber: (
+  -100, -65, -50, -20, -17, 0, 3, 4, 5, 8, 10, 14, 15, 17, 18, 20, 22, 24, 25, 30,
+  40, 45, 49, 50, 60, 65, 70, 79, 80, 82, 90, 93, 99, 100, 160
+);
 $cursors: ("pointer");
 $fontWeights: ("normal", "bold", "light");
 $colors: (
@@ -10,19 +14,15 @@ $colors: (
   "green": green,
 );
 
-@for $i from -100 through 200 {
-  $rangeOfNumber: append($rangeOfNumber, $i);
-}
-
 @each $width in $rangeOfNumber {
   .w-#{$width} {
-    width: #{$width}+ "%" !important;
+    width: #{$width + "%"} !important;
   }
 }
 
 @each $height in $rangeOfNumber {
   .h-#{$height} {
-    height: #{$height}+ "%" !important;
+    height: #{$height + "%"} !important;
   }
 }
 

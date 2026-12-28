@@ -1,6 +1,4 @@
-@import "../../assets/style/ui";
-@import "../../assets/style/mixins";
-@import "../../assets/style/variables";
+@use "tools" as *;
 
 .login-block {
   background-color: #302d2d;

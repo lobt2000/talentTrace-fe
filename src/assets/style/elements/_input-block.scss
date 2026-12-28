@@ -1,5 +1,4 @@
-@import "../mixins";
-@import "../variables";
+@use "../tools" as *;
 
 .default-formField {
   @include size(60%, 40px);
