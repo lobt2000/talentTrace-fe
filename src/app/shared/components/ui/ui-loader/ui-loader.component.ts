@@ -7,7 +7,6 @@ import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
   selector: 'app-ui-loader',
   templateUrl: './ui-loader.component.html',
   styleUrls: ['./ui-loader.component.scss'],
-  standalone: true,
   imports: [CommonModule, MatProgressSpinnerModule],
 })
 export class UiLoaderComponent {

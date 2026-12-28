@@ -15,7 +15,6 @@ import { Subject, debounceTime, takeUntil } from 'rxjs';
 
 @Component({
   selector: 'app-ui-autocomplete',
-  standalone: true,
   imports: [
     CommonModule,
     FormsModule,

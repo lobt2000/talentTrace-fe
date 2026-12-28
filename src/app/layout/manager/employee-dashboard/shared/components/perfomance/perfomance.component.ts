@@ -16,7 +16,6 @@ import { CommonUrls } from 'src/app/shared/constansts/common/common.constants';
 
 @Component({
   selector: 'app-perfomance',
-  standalone: true,
   imports: [
     CommonModule,
     UiSearchComponent,

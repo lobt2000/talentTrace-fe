@@ -6,8 +6,9 @@ import { AppComponent } from './app.component';
 import {
   HTTP_INTERCEPTORS,
   HttpClient,
-  HttpClientModule,
   HttpHeaders,
+  provideHttpClient,
+  withInterceptorsFromDi,
 } from '@angular/common/http';
 import { TranslateLoader, TranslateModule } from '@ngx-translate/core';
 import { TranslateHttpLoader } from '@ngx-translate/http-loader';
@@ -28,10 +29,10 @@ function createTranslateLoader(http: HttpClient) {
 
 @NgModule({
   declarations: [AppComponent],
+  bootstrap: [AppComponent],
   imports: [
     BrowserModule,
     AppRoutingModule,
-    HttpClientModule,
     TranslateModule.forRoot({
       loader: {
         provide: TranslateLoader,
@@ -42,16 +43,11 @@ function createTranslateLoader(http: HttpClient) {
     BrowserAnimationsModule,
     UiLoaderComponent,
     MatDialogModule,
-    // AgmCoreModule.forRoot({
-    //   apiKey: "AIzaSyD95W0lvAu6jV03YXxotXvBKI7EXC3VOPk",
-    //   libraries: ["places"]
-    // }),
-    // GooglePlaceModule,
   ],
   providers: [
     { provide: HTTP_INTERCEPTORS, useClass: TokenInterceptor, multi: true },
     { provide: HTTP_INTERCEPTORS, useClass: ErrorInterceptor, multi: true },
+    provideHttpClient(withInterceptorsFromDi()),
   ],
-  bootstrap: [AppComponent],
 })
 export class AppModule {}

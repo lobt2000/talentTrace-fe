@@ -31,7 +31,6 @@ import { PageActions } from 'src/app/shared/constansts/page-actions.model';
 
 @Component({
   selector: 'app-tech-feedback',
-  standalone: true,
   imports: [
     CommonModule,
     TranslateModule,

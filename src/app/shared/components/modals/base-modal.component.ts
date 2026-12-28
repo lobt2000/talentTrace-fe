@@ -5,6 +5,7 @@ import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
 @Component({
   selector: 'app-base-modal',
   template: '',
+  standalone: false,
 })
 export class BaseModalComponent {
   constructor(

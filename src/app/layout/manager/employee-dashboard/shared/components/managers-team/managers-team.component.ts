@@ -19,7 +19,6 @@ import { PersonCardComponent } from 'src/app/layout/manager/vacancy-dashboard/sh
   selector: 'app-managers-team',
   templateUrl: './managers-team.component.html',
   styleUrls: ['./managers-team.component.scss'],
-  standalone: true,
   imports: [MatIconModule, CommonModule, PersonCardComponent],
 })
 export class ManagersTeamComponent implements OnDestroy {

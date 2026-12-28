@@ -14,7 +14,6 @@ import { MatIconModule } from '@angular/material/icon';
   selector: 'app-generation-url',
   templateUrl: './generation-url.component.html',
   styleUrls: ['./generation-url.component.scss'],
-  standalone: true,
   imports: [CommonModule, MatDialogModule, ClipboardModule, MatIconModule],
 })
 export class GenerationUrlComponent

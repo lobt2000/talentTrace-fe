@@ -27,6 +27,7 @@ import {
   templateUrl: './vacancy-form.component.html',
   styleUrls: ['./vacancy-form.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
+  standalone: false,
 })
 export class VacancyFormComponent implements OnInit, OnChanges {
   @Input() isCreation: boolean;

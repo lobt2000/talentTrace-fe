@@ -11,6 +11,7 @@ import { Subject, filter, switchMap, takeUntil } from 'rxjs';
   selector: 'app-candidates',
   templateUrl: './candidates.component.html',
   styleUrls: ['./candidates.component.scss'],
+  standalone: false,
 })
 export class CandidatesComponent implements OnInit, OnDestroy {
   defaultBreadcrumb = {

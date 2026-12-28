@@ -1,6 +1,9 @@
 import { NgModule } from '@angular/core';
 import { BrowserModule } from '@angular/platform-browser';
-import { HttpClientModule } from '@angular/common/http';
+import {
+  provideHttpClient,
+  withInterceptorsFromDi,
+} from '@angular/common/http';
 import { CommonModule } from '@angular/common';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { CompanyRoutingModule } from './company-routing.module';
@@ -13,10 +16,9 @@ import { CompanyComponent } from './company.component';
     CommonModule,
     FormsModule,
     ReactiveFormsModule,
-    HttpClientModule,
     CompanyRoutingModule,
     SidebarMenuModule,
   ],
-  providers: [],
+  providers: [provideHttpClient(withInterceptorsFromDi())],
 })
 export class CompanyModule {}

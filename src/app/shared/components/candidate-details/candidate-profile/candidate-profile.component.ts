@@ -25,7 +25,6 @@ import { PageActions } from 'src/app/shared/constansts/page-actions.model';
   selector: 'app-candidate-profile',
   templateUrl: './candidate-profile.component.html',
   styleUrls: ['./candidate-profile.component.scss'],
-  standalone: true,
   imports: [
     CommonModule,
     PdfViewerModule,

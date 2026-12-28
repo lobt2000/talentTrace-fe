@@ -20,6 +20,7 @@ import { NotifficationService } from '../../notiffication/services/notiffication
   selector: 'app-manuall-addition',
   templateUrl: './manuall-addition.component.html',
   styleUrls: ['./manuall-addition.component.scss'],
+  standalone: false,
 })
 export class ManuallAdditionComponent implements OnInit {
   form: FormGroup;

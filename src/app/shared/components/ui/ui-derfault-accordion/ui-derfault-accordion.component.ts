@@ -12,7 +12,6 @@ import { MatSelectModule } from '@angular/material/select';
   selector: 'app-ui-derfault-accordion',
   templateUrl: './ui-derfault-accordion.component.html',
   styleUrls: ['./ui-derfault-accordion.component.scss'],
-  standalone: true,
   imports: [
     CommonModule,
     MatExpansionModule,

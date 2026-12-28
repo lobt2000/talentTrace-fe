@@ -40,7 +40,6 @@ import { MatNativeDateModule } from '@angular/material/core';
   selector: 'app-general-info-profile',
   templateUrl: './general-info-profile.component.html',
   styleUrls: ['./general-info-profile.component.scss'],
-  standalone: true,
   imports: [
     CommonModule,
     MatIconModule,

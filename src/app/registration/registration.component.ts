@@ -11,6 +11,7 @@ import { tap } from 'rxjs';
   selector: 'app-registration',
   templateUrl: './registration.component.html',
   styleUrls: ['./registration.component.scss'],
+  standalone: false,
 })
 export class RegistrationComponent implements OnInit {
   constructor(

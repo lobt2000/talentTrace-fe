@@ -9,7 +9,6 @@ import { MatIconModule } from '@angular/material/icon';
 
 @Component({
   selector: 'app-add-item-to',
-  standalone: true,
   imports: [CommonModule, PersonCardComponent, MatIconModule],
   templateUrl: './add-item-to.component.html',
   styleUrls: ['./add-item-to.component.scss'],

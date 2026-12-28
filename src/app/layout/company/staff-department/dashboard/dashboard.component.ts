@@ -9,6 +9,7 @@ import { LoadingService } from 'src/app/service/loading.service';
   selector: 'app-dashboard',
   templateUrl: './dashboard.component.html',
   styleUrls: ['./dashboard.component.scss'],
+  standalone: false,
 })
 export class DashboardComponent implements OnInit {
   employees_list: any[] = [];

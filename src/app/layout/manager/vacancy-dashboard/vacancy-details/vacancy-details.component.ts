@@ -24,6 +24,7 @@ import { CandidatesService } from '../../candidates/services/candidates.service'
   selector: 'app-vacancy-details',
   templateUrl: './vacancy-details.component.html',
   styleUrls: ['./vacancy-details.component.scss'],
+  standalone: false,
 })
 export class VacancyDetailsComponent
   implements OnInit, AfterViewInit, OnDestroy

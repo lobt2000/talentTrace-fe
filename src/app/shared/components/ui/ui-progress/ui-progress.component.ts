@@ -6,7 +6,6 @@ import { getColorPlate } from '../../../constansts/progress-color-plate';
   selector: 'app-ui-progress',
   templateUrl: './ui-progress.component.html',
   styleUrls: ['./ui-progress.component.scss'],
-  standalone: true,
   imports: [CommonModule],
 })
 export class UiProgressComponent implements OnInit {

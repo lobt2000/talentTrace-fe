@@ -7,6 +7,7 @@ import { ColumnModel } from 'src/app/shared/models/column.model';
   selector: 'app-ui-dashboard-table',
   templateUrl: './ui-dashboard-table.component.html',
   styleUrls: ['./ui-dashboard-table.component.scss'],
+  standalone: false,
 })
 export class UiDashboardTableComponent
   extends BaseTableComponent

@@ -10,6 +10,7 @@ import { Subject, takeUntil } from 'rxjs';
   selector: 'app-employee-dashboard',
   templateUrl: './employee-dashboard.component.html',
   styleUrls: ['./employee-dashboard.component.scss'],
+  standalone: false,
 })
 export class EmployeeDashboardComponent implements OnDestroy {
   employee_list: any[];

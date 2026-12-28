@@ -7,6 +7,7 @@ import { ColumnModel } from 'src/app/shared/models/column.model';
   selector: 'app-uploading-addition',
   templateUrl: './uploading-addition.component.html',
   styleUrls: ['./uploading-addition.component.scss'],
+  standalone: false,
 })
 export class UploadingAdditionComponent implements OnInit {
   columns: ColumnModel[] = [

@@ -15,7 +15,6 @@ import { PageActions } from '../../constansts/page-actions.model';
 
 @Component({
   selector: 'app-candidate-card',
-  standalone: true,
   imports: [
     CommonModule,
     MatIconModule,

@@ -6,6 +6,7 @@ import { Router } from '@angular/router';
   selector: 'app-ui-breadcrumbs',
   templateUrl: './ui-breadcrumbs.component.html',
   styleUrls: ['./ui-breadcrumbs.component.scss'],
+  standalone: false,
 })
 export class UiBreadcrumbsComponent implements OnInit {
   @Input() breadcrumbs: IBreadcrumb[];

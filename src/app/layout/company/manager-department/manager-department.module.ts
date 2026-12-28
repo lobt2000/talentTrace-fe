@@ -1,5 +1,8 @@
 import { NgModule } from '@angular/core';
-import { HttpClientModule } from '@angular/common/http';
+import {
+  provideHttpClient,
+  withInterceptorsFromDi,
+} from '@angular/common/http';
 import { CommonModule } from '@angular/common';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { CollapseItemListModule } from 'src/app/shared/components/collapse-item-list/collapse-item-list.module';
@@ -28,7 +31,6 @@ import { GeneralInfoProfileComponent } from 'src/app/shared/components/general-i
     CommonModule,
     FormsModule,
     ReactiveFormsModule,
-    HttpClientModule,
     ManagerDepartmentRoutingModule,
     CollapseItemListModule,
     SharedModule,
@@ -40,6 +42,6 @@ import { GeneralInfoProfileComponent } from 'src/app/shared/components/general-i
     UiDashboardTableModule,
     GeneralInfoProfileComponent,
   ],
-  providers: [],
+  providers: [provideHttpClient(withInterceptorsFromDi())],
 })
 export class ManagerDepartmentModule {}

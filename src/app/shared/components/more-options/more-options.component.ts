@@ -15,7 +15,6 @@ import { IAnimationProperty } from '../../interfaces/animation-property.interfac
 
 @Component({
   selector: 'app-more-options',
-  standalone: true,
   imports: [
     CommonModule,
     MatIconModule,

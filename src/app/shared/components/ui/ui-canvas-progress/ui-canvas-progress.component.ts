@@ -13,7 +13,6 @@ import { CommonModule } from '@angular/common';
 
 @Component({
   selector: 'app-ui-canvas-progress',
-  standalone: true,
   imports: [CommonModule],
   templateUrl: './ui-canvas-progress.component.html',
   styleUrls: ['./ui-canvas-progress.component.scss'],

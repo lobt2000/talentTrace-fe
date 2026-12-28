@@ -8,20 +8,26 @@
 // Include the common styles for Angular Material. We include this here so that you only
 // have to load a single css file for Angular Material in your app.
 // Be sure that you only ever include this mixin once!
-@include mat.core();
+@include mat.elevation-classes();
+@include mat.app-background();
 
 // Define the palettes for your theme using the Material Design palettes available in palette.scss
 // (imported above). For each palette, you can optionally specify a default, lighter, and darker
 // hue. Available color palettes: https://material.io/design/color/
-$talentTrace-fe-primary: mat.define-palette(mat.$indigo-palette);
-$talentTrace-fe-accent: mat.define-palette(mat.$pink-palette, A200, A100, A400);
+$talentTrace-fe-primary: mat.m2-define-palette(mat.$m2-indigo-palette);
+$talentTrace-fe-accent: mat.m2-define-palette(
+  mat.$m2-pink-palette,
+  A200,
+  A100,
+  A400
+);
 
 // The warn palette is optional (defaults to red).
-$talentTrace-fe-warn: mat.define-palette(mat.$red-palette);
+$talentTrace-fe-warn: mat.m2-define-palette(mat.$m2-red-palette);
 
 // Create the theme object. A theme consists of configurations for individual
 // theming systems such as "color" or "typography".
-$talentTrace-fe-theme: mat.define-light-theme(
+$talentTrace-fe-theme: mat.m2-define-light-theme(
   (
     color: (
       primary: $talentTrace-fe-primary,
@@ -65,7 +71,6 @@ $talentTrace-fe-theme: mat.define-light-theme(
 //   background: transparent;
 // }
 
-
 /* You can add global styles to this file, and also import other style files */
 * {
   padding: 0;
@@ -77,7 +82,8 @@ $talentTrace-fe-theme: mat.define-light-theme(
 body {
   width: 100%;
   height: 100%;
-  font-family: "Gill Sans", "Gill Sans MT", Calibri, "Trebuchet MS", sans-serif !important;
+  font-family:
+    "Gill Sans", "Gill Sans MT", Calibri, "Trebuchet MS", sans-serif !important;
 }
 
 .mat-body p,

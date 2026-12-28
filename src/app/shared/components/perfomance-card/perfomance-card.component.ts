@@ -15,7 +15,6 @@ import { UiProgressComponent } from '../ui/ui-progress/ui-progress.component';
   selector: 'app-perfomance-card',
   templateUrl: './perfomance-card.component.html',
   styleUrls: ['./perfomance-card.component.scss'],
-  standalone: true,
   imports: [
     CommonModule,
     MatIconModule,

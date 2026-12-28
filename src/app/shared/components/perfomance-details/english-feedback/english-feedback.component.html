@@ -200,7 +200,9 @@
               <app-ui-canvas-progress
                 [value]="calculatePercentOfcorrectPoints(stage)"
                 [options]="{
-                  color: setColorByValue(calculatePercentOfcorrectPoints(stage))
+                  color: setColorByValue(
+                    calculatePercentOfcorrectPoints(stage)
+                  ),
                 }"
               ></app-ui-canvas-progress>
               <div class="w-50">
@@ -210,7 +212,7 @@
                     [style]="{
                       backgroundColor: setColorByValue(
                         calculatePercentOfcorrectPoints(stage)
-                      )
+                      ),
                     }"
                   ></span>
                   <p class="font-size-18">
@@ -312,7 +314,7 @@
                 : stage?.textFeedback
                   ? !feedback.editMode
                   : false,
-              isEmpty: false
+              isEmpty: false,
             }"
             [innerHTML]="stage?.textFeedback"
           ></div>
@@ -375,7 +377,7 @@
           : stage?.textFeedback
             ? !feedback.editMode
             : false,
-        isEmpty: false
+        isEmpty: false,
       }"
       [innerHTML]="stage?.textFeedback"
     ></div>

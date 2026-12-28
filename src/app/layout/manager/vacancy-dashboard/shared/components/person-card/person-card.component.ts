@@ -28,7 +28,6 @@ import { IAnimationProperty } from 'src/app/shared/interfaces/animation-property
 
 @Component({
   selector: 'app-person-card',
-  standalone: true,
   imports: [
     CommonModule,
     MatIconModule,

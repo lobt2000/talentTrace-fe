@@ -17,7 +17,6 @@ import { RouterModule } from '@angular/router';
   selector: 'app-signIn',
   templateUrl: './signIn.component.html',
   styleUrls: ['./signIn.component.scss'],
-  standalone: true,
   imports: [
     CommonModule,
     ReactiveFormsModule,

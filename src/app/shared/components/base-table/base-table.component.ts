@@ -7,6 +7,7 @@ import { UntypedFormControl } from '@angular/forms';
 @Component({
   selector: 'app-base-table',
   template: '',
+  standalone: false,
 })
 export class BaseTableComponent {
   @Input() isCustomSort;

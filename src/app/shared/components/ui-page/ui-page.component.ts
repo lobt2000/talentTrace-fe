@@ -7,6 +7,7 @@ import { LoadingService } from 'src/app/service/loading.service';
   selector: 'app-ui-page',
   templateUrl: './ui-page.component.html',
   styleUrls: ['./ui-page.component.scss'],
+  standalone: false,
 })
 export class UiPageComponent implements OnInit {
   breadcrumbs$;

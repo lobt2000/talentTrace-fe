@@ -1,6 +1,9 @@
 import { NgModule } from '@angular/core';
 import { BrowserModule } from '@angular/platform-browser';
-import { HttpClientModule } from '@angular/common/http';
+import {
+  provideHttpClient,
+  withInterceptorsFromDi,
+} from '@angular/common/http';
 import { CommonModule } from '@angular/common';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { CollapseItemListModule } from 'src/app/shared/components/collapse-item-list/collapse-item-list.module';
@@ -40,7 +43,6 @@ import { VacancyFormComponent } from './vacancy-form/vacancy-form.component';
     CommonModule,
     FormsModule,
     ReactiveFormsModule,
-    HttpClientModule,
     VacancyDetailsRoutingModule,
     SharedModule,
     TranslateModule,
@@ -62,6 +64,9 @@ import { VacancyFormComponent } from './vacancy-form/vacancy-form.component';
     PersonCardComponent,
     ChangeMemberModalComponent,
   ],
-  providers: [{ provide: 'ckeditor', useValue: ClassicEditor }],
+  providers: [
+    { provide: 'ckeditor', useValue: ClassicEditor },
+    provideHttpClient(withInterceptorsFromDi()),
+  ],
 })
 export class VacancyDetailsModule {}

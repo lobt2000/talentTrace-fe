@@ -12,6 +12,7 @@ import { ManagerDepartmentService } from '../services/manager-department.service
   host: {
     class: 'w-100',
   },
+  standalone: false,
 })
 export class DashboardComponent implements OnInit {
   managers_list: any[] = [];

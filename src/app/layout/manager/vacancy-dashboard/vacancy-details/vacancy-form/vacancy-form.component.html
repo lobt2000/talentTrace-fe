@@ -6,7 +6,7 @@
         class="header-img position-relative"
         [style]="{
           'background-image':
-            'url(' + getFormControl('bgIcon')?.value?.data + ')'
+            'url(' + getFormControl('bgIcon')?.value?.data + ')',
         }"
       >
         <button
@@ -57,7 +57,7 @@
         class="description-text cursor-pointer mt-20 white"
         [ngClass]="{
           visible: editMode === 'save',
-          isEmpty: !editorData.length
+          isEmpty: !editorData.length,
         }"
         [matTooltip]="'Click here for edit the description' | translate"
         [matTooltipPosition]="'above'"

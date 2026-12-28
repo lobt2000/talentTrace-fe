@@ -21,7 +21,6 @@ import { ActivatedRoute } from '@angular/router';
   selector: 'app-manager-registration',
   templateUrl: './manager-registration.component.html',
   styleUrls: ['./manager-registration.component.scss'],
-  standalone: true,
   imports: [CommonModule, FormsModule, ReactiveFormsModule, MatIconModule],
 })
 export class ManagerRegistrationComponent implements OnInit {

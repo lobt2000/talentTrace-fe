@@ -8,6 +8,7 @@ import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
   selector: 'app-google-maps-modal',
   templateUrl: './google-maps-modal.component.html',
   styleUrls: ['./google-maps-modal.component.scss'],
+  standalone: false,
 })
 // extends BaseModalComponent
 // implements OnInit

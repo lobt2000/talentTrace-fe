@@ -15,7 +15,6 @@ import { LoadingService } from 'src/app/service/loading.service';
   selector: 'app-notiffication',
   templateUrl: './notiffication.component.html',
   styleUrls: ['./notiffication.component.scss'],
-  standalone: true,
   imports: [CommonModule, SharedModule, TranslateModule],
 })
 export class NotifficationComponent implements OnInit {

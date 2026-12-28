@@ -8,6 +8,7 @@ import { IConfirmationData } from 'src/app/shared/interfaces/common/common-confi
   selector: 'app-confirmation-modal',
   templateUrl: './confirmation-modal.component.html',
   styleUrls: ['./confirmation-modal.component.scss'],
+  standalone: false,
 })
 export class ConfirmationModalComponent
   extends BaseModalComponent

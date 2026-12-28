@@ -6,6 +6,7 @@ import { CommonUrls } from '../shared/constansts/common/common.constants';
   selector: 'app-initial-page',
   templateUrl: './initial-page.component.html',
   styleUrls: ['./initial-page.component.scss'],
+  standalone: false,
 })
 export class InitialPageComponent implements OnInit {
   constructor(private router: Router) {}

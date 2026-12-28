@@ -17,7 +17,6 @@ import { FadeAniimationDirective } from 'src/app/shared/directives/fade-aniimati
 
 @Component({
   selector: 'app-ui-filter',
-  standalone: true,
   imports: [
     CommonModule,
     MatIconModule,

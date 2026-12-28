@@ -11,6 +11,7 @@ import { Subject, takeUntil } from 'rxjs';
   selector: 'app-vacancy-dashboard',
   templateUrl: './vacancy-dashboard.component.html',
   styleUrls: ['./vacancy-dashboard.component.scss'],
+  standalone: false,
 })
 export class VacancyDashboardComponent implements OnInit, OnDestroy {
   vacancy_list: any[] = [];

@@ -45,7 +45,6 @@ import { PermissionService } from 'src/app/service/permission.service';
   selector: 'app-inteviewing-stage',
   templateUrl: './inteviewing-stage.component.html',
   styleUrls: ['./inteviewing-stage.component.scss'],
-  standalone: true,
   imports: [
     CommonModule,
     CommentsComponent,

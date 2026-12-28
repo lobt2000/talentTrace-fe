@@ -10,9 +10,9 @@ const routes: Routes = [
       {
         path: 'perfomance/:id',
         loadComponent: () =>
-          import(
-            '../../../../shared/components/perfomance-details/perfomance-details.component'
-          ).then((m) => m.PerfomanceDetailsComponent),
+          import('../../../../shared/components/perfomance-details/perfomance-details.component').then(
+            (m) => m.PerfomanceDetailsComponent,
+          ),
       },
     ],
   },

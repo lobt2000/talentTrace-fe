@@ -5,6 +5,7 @@ import { LanguageService } from 'src/app/service/language.service';
   selector: 'app-ui-toggle',
   templateUrl: './ui-toggle.component.html',
   styleUrls: ['./ui-toggle.component.scss'],
+  standalone: false,
 })
 export class UiToggleComponent implements OnInit {
   isLanguageChange: boolean;

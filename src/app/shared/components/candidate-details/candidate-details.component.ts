@@ -33,7 +33,6 @@ import { PermissionService } from 'src/app/service/permission.service';
 
 @Component({
   selector: 'app-candidate-details',
-  standalone: true,
   imports: [
     CommonModule,
     SharedModule,

@@ -36,7 +36,6 @@ interface ILookUp {
   templateUrl: './ui-search.component.html',
   styleUrls: ['./ui-search.component.scss'],
   providers: [CONTROL_UI_SEARCH],
-  standalone: true,
   imports: [
     CommonModule,
     FormsModule,

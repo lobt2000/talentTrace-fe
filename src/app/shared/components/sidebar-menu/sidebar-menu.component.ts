@@ -10,6 +10,7 @@ import {
   selector: 'app-sidebar-menu',
   templateUrl: './sidebar-menu.component.html',
   styleUrls: ['./sidebar-menu.component.scss'],
+  standalone: false,
 })
 export class SidebarMenuComponent implements OnInit {
   userType: string = localStorage.getItem('userType');

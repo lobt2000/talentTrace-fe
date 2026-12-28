@@ -19,6 +19,7 @@ import { EventType, Router } from '@angular/router';
   selector: 'app-employee-details',
   templateUrl: './employee-details.component.html',
   styleUrls: ['./employee-details.component.scss'],
+  standalone: false,
 })
 export class EmployeeDetailsComponent implements OnInit, OnDestroy {
   @Input() id = '';

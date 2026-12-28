@@ -20,7 +20,6 @@ import { PageActions } from 'src/app/shared/constansts/page-actions.model';
   templateUrl: './general-feedback.component.html',
   styleUrls: ['./general-feedback.component.scss'],
   imports: [CommonModule, PdfViewerModule, TranslateModule, MatIconModule],
-  standalone: true,
 })
 export class GeneralFeedbackComponent implements OnInit, OnDestroy {
   @Input() feedback;

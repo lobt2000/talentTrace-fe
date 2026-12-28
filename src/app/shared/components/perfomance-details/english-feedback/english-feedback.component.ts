@@ -33,7 +33,6 @@ import { PageActions } from 'src/app/shared/constansts/page-actions.model';
 
 @Component({
   selector: 'app-english-feedback',
-  standalone: true,
   imports: [
     CommonModule,
     TranslateModule,
@@ -411,17 +410,17 @@ export class EnglishFeedbackComponent implements OnInit, OnDestroy {
 }
 
 export enum EnglishLevels {
-  'A1',
+  A1,
   'A1+',
-  'A2',
+  A2,
   'A2+',
-  'B1',
+  B1,
   'B1+',
-  'B2',
+  B2,
   'B2+',
-  'C1',
+  C1,
   'C1+',
-  'C2',
+  C2,
   'C2+',
 }
 

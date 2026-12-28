@@ -1,7 +1,10 @@
 import { NgModule } from '@angular/core';
 import { BrowserModule } from '@angular/platform-browser';
 
-import { HttpClientModule } from '@angular/common/http';
+import {
+  provideHttpClient,
+  withInterceptorsFromDi,
+} from '@angular/common/http';
 import { CommonModule } from '@angular/common';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { SharedModule } from '../shared/shared.module';
@@ -15,9 +18,8 @@ import { ForgotPasswordRoutingModule } from './forgot-password-routing.module';
     FormsModule,
     ReactiveFormsModule,
     ForgotPasswordRoutingModule,
-    HttpClientModule,
     SharedModule,
   ],
-  providers: [],
+  providers: [provideHttpClient(withInterceptorsFromDi())],
 })
 export class ForgotPasswordModule {}

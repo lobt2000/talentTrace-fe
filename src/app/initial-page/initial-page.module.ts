@@ -1,6 +1,9 @@
 import { NgModule } from '@angular/core';
 import { BrowserModule } from '@angular/platform-browser';
-import { HttpClientModule } from '@angular/common/http';
+import {
+  provideHttpClient,
+  withInterceptorsFromDi,
+} from '@angular/common/http';
 import { CommonModule } from '@angular/common';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { InitialPageComponent } from './initial-page.component';
@@ -15,10 +18,9 @@ import { SharedModule } from '../shared/shared.module';
     FormsModule,
     ReactiveFormsModule,
     InitialPageRoutingModule,
-    HttpClientModule,
     TranslateModule,
     SharedModule,
   ],
-  providers: [],
+  providers: [provideHttpClient(withInterceptorsFromDi())],
 })
 export class InitialPageModule {}

@@ -1,5 +1,8 @@
 import { NgModule } from '@angular/core';
-import { HttpClientModule } from '@angular/common/http';
+import {
+  provideHttpClient,
+  withInterceptorsFromDi,
+} from '@angular/common/http';
 import { CommonModule } from '@angular/common';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { SharedModule } from 'src/app/shared/shared.module';
@@ -20,7 +23,6 @@ import { PerfomanceDetailsComponent } from 'src/app/shared/components/perfomance
     CommonModule,
     FormsModule,
     ReactiveFormsModule,
-    HttpClientModule,
     EmployeeDetailsRoutingModule,
     SharedModule,
     TranslateModule,
@@ -31,5 +33,6 @@ import { PerfomanceDetailsComponent } from 'src/app/shared/components/perfomance
     PerfomanceCardComponent,
     PerfomanceDetailsComponent,
   ],
+  providers: [provideHttpClient(withInterceptorsFromDi())],
 })
 export class EmployeeDetailsModule {}

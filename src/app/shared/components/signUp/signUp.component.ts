@@ -19,7 +19,6 @@ import { MatButtonModule } from '@angular/material/button';
   selector: 'app-signUp',
   templateUrl: './signUp.component.html',
   styleUrls: ['./signUp.component.scss'],
-  standalone: true,
   imports: [
     CommonModule,
     ReactiveFormsModule,

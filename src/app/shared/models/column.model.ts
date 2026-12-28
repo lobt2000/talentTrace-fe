@@ -18,9 +18,9 @@ export interface ColumnModel {
 }
 
 export enum ColumnTypes {
-  'icon' = 'icon',
-  'link' = 'link',
-  'date' = 'date',
-  'role' = 'role',
-  'class' = 'class',
+  icon = 'icon',
+  link = 'link',
+  date = 'date',
+  role = 'role',
+  class = 'class',
 }

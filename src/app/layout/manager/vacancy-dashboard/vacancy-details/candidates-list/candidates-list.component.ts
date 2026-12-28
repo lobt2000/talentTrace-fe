@@ -21,6 +21,7 @@ import { CandidatesService } from '../../../candidates/services/candidates.servi
   selector: 'app-candidates-list',
   templateUrl: './candidates-list.component.html',
   styleUrls: ['./candidates-list.component.scss'],
+  standalone: false,
 })
 export class CandidatesListComponent implements OnDestroy {
   @Input() id;

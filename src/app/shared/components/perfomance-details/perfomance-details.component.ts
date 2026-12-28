@@ -43,7 +43,6 @@ import { v4 as uuidv4 } from 'uuid';
   selector: 'app-perfomance-details',
   templateUrl: './perfomance-details.component.html',
   styleUrls: ['./perfomance-details.component.scss'],
-  standalone: true,
   imports: [
     CommonModule,
     TranslateModule,

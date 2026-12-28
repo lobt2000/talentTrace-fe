@@ -1,7 +1,10 @@
 import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { StaffDepartmentComponent } from './staff-department.component';
-import { HttpClientModule } from '@angular/common/http';
+import {
+  provideHttpClient,
+  withInterceptorsFromDi,
+} from '@angular/common/http';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
@@ -18,11 +21,16 @@ import { UploadingAdditionComponent } from './uploading-addition/uploading-addit
 import { GeneralInfoProfileComponent } from 'src/app/shared/components/general-info-profile/general-info-profile.component';
 
 @NgModule({
+  declarations: [
+    StaffDepartmentComponent,
+    DashboardComponent,
+    ManuallAdditionComponent,
+    UploadingAdditionComponent,
+  ],
   imports: [
     CommonModule,
     FormsModule,
     ReactiveFormsModule,
-    HttpClientModule,
     StaffDepartmentRoutes,
     CollapseItemListModule,
     SharedModule,
@@ -34,11 +42,6 @@ import { GeneralInfoProfileComponent } from 'src/app/shared/components/general-i
     UiDashboardTableModule,
     GeneralInfoProfileComponent,
   ],
-  declarations: [
-    StaffDepartmentComponent,
-    DashboardComponent,
-    ManuallAdditionComponent,
-    UploadingAdditionComponent,
-  ],
+  providers: [provideHttpClient(withInterceptorsFromDi())],
 })
 export class StaffDepartmentModule {}

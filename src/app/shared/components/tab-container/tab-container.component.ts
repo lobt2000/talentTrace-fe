@@ -7,7 +7,6 @@ import { SignInComponent } from '../signIn/signIn.component';
   selector: 'app-tab-container',
   templateUrl: './tab-container.component.html',
   styleUrls: ['./tab-container.component.scss'],
-  standalone: true,
   imports: [CommonModule, SignUpComponent, SignInComponent],
 })
 export class TabContainerComponent implements OnInit {

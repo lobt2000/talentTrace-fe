@@ -10,6 +10,7 @@ import { permissionsObjects } from 'src/app/shared/constansts/permissions';
   selector: 'app-permissions-modal',
   templateUrl: './permissions-modal.component.html',
   styleUrls: ['./permissions-modal.component.scss'],
+  standalone: false,
 })
 export class PermissionsModalComponent
   extends BaseModalComponent

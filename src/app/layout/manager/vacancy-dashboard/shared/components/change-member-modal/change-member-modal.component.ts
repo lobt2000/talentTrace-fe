@@ -12,7 +12,6 @@ import { IPersonChange } from '../../models/person-change.interface';
   selector: 'app-change-member-modal',
   templateUrl: './change-member-modal.component.html',
   styleUrls: ['./change-member-modal.component.scss'],
-  standalone: true,
   imports: [
     CommonModule,
     MatIconModule,

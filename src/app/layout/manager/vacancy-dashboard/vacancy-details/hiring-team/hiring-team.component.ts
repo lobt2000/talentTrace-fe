@@ -22,6 +22,7 @@ import { VacancyDashboardService } from '../../services/vacancy-dashboard.servic
   selector: 'app-hiring-team',
   templateUrl: './hiring-team.component.html',
   styleUrls: ['./hiring-team.component.scss'],
+  standalone: false,
 })
 export class HiringTeamComponent implements OnDestroy {
   @Input() hiringTeam: Array<any> = [];
