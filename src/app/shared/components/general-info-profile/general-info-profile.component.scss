@@ -167,15 +167,15 @@
     }
 
     .mdc-text-field--invalid {
-      //   outline: 2px solid var(--mdc-filled-text-field-error-label-text-color) !important;
+      //   outline: 2px solid var(--mat-form-field-filled-error-label-text-color) !important;
       .mdc-floating-label {
-        color: var(--mdc-filled-text-field-error-label-text-color) !important;
+        color: var(--mat-form-field-filled-error-label-text-color) !important;
       }
     }
 
     .mdc-text-field--filled {
       .mdc-floating-label {
-        // color: var(--mdc-filled-text-field-label-text-color) !important;
+        // color: var(--mat-form-field-filled-label-text-color) !important;
       }
     }
 

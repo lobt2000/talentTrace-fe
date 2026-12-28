@@ -1,3 +1,4 @@
+import { outputToObservable } from '@angular/core/rxjs-interop';
 import {
   Component,
   OnInit,
@@ -100,7 +101,7 @@ export class VacancyDetailsComponent
   }
 
   ngAfterViewInit(): void {
-    this.stepper.selectedIndexChange
+    outputToObservable(this.stepper.selectedIndexChange)
       .pipe(takeUntil(this.destroy$))
       .subscribe((el) => {
         this.select = el;
